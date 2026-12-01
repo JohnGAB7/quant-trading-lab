@@ -59,4 +59,15 @@ Before downloading full histories, run a lightweight availability check on all c
 python scripts/validate_symbols.py --period 3mo
 ```
 
-The report is written to `data/reports/yahoo_symbol_audit.csv` (local data is git-ignored). It checks whether Yahoo returns recent daily data and records row count, date range, currency when available, and median volume. A successful Yahoo check does **not** validate the ISIN, IBKR contract, venue, or execution liquidity; those remain separate checks.
+The report is written to `data/reports/yahoo_symbol_audit.csv` (local data is git-ignored). It checks whether Yahoo returns recent daily data and records row count, date range, currency when available, and median volume. A successful Yahoo check does **not** validate the ISIN, IBKR contract, venue, or execution liquidity; those remain separate checks. The same check can also be run manually from GitHub Actions (`ETF Yahoo Symbol Audit`), with the CSV retained as an artifact.
+
+
+## Market-data diagnostics
+
+After downloading one or more validated symbols, run:
+
+```powershell
+python scripts/analyze_market_data.py --input data/raw
+```
+
+This creates `data/reports/market_data_quality.csv` with date coverage, row count, duplicate dates, approximate missing weekday observations, OHLC anomalies, return/volatility/drawdown diagnostics, median volume and a turnover proxy. The missing-session estimate is only a weekday approximation; it does not account for each exchange's holiday calendar. These diagnostics are descriptive, not a trading signal or backtest.
