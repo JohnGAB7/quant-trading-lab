@@ -36,12 +36,13 @@ def analyze_file(path: Path) -> dict:
                 "annualized_vol_pct": "",
                 "max_drawdown_pct": "",
                 "median_volume": "",
-                "median_eur_turnover_proxy": "",
+                "median_turnover_proxy": "",
                 "error": "",
             }
 
         df = df.sort_index()
         close = pd.to_numeric(df["Close"], errors="coerce")
+        close_valid = close.dropna()
         volume = pd.to_numeric(df["Volume"], errors="coerce").fillna(0)
         returns = close.pct_change().dropna()
         drawdown = close / close.cummax() - 1
@@ -57,7 +58,7 @@ def analyze_file(path: Path) -> dict:
 
         median_turnover = (close * volume).median()
         annual_vol = returns.std(ddof=1) * (252**0.5) * 100 if len(returns) > 1 else float("nan")
-        total_return = (close.iloc[-1] / close.iloc[0] - 1) * 100 if len(close.dropna()) >= 2 else float("nan")
+        total_return = (close_valid.iloc[-1] / close_valid.iloc[0] - 1) * 100 if len(close_valid) >= 2 else float("nan")
 
         return {
             "symbol": path.stem.replace("_daily", ""),
@@ -75,7 +76,7 @@ def analyze_file(path: Path) -> dict:
             "annualized_vol_pct": round(float(annual_vol), 3) if pd.notna(annual_vol) else "",
             "max_drawdown_pct": round(float(drawdown.min() * 100), 3) if len(drawdown) else "",
             "median_volume": round(float(volume.median()), 2) if len(volume) else "",
-            "median_eur_turnover_proxy": round(float(median_turnover), 2) if pd.notna(median_turnover) else "",
+            "median_turnover_proxy": round(float(median_turnover), 2) if pd.notna(median_turnover) else "",
             "error": "",
         }
     except Exception as exc:
@@ -95,7 +96,7 @@ def analyze_file(path: Path) -> dict:
             "annualized_vol_pct": "",
             "max_drawdown_pct": "",
             "median_volume": "",
-            "median_eur_turnover_proxy": "",
+            "median_turnover_proxy": "",
             "error": f"{type(exc).__name__}: {exc}",
         }
 
