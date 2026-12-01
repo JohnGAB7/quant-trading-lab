@@ -15,7 +15,7 @@ Quantitative research lab for systematic swing-trading, ETF scanning, backtestin
 - `SXR8.DE` — S&P 500
 - `SXRV.DE` — Nasdaq-100
 - `EXSA.DE` — STOXX Europe 600
-- `EUN2.DE` — EURO STOXX 50
+- `SPYI.DE` — MSCI ACWI IMI global benchmark
 - `XMK9.DE` — Japan
 - `QDV5.DE` — India
 
