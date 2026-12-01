@@ -1,18 +1,20 @@
 # Data Source Notes
 
 ## Initial provider: Yahoo Finance via yfinance
-
-- Python package: `yfinance`
-- Intended use in this repository: research and learning only.
-- Instruments initially: SPY and QQQ.
+- Use: research and learning only.
+- Instruments:
+  - `SXR8.DE`: iShares Core S&P 500 UCITS ETF, Xetra, EUR listing.
+  - `SXRV.DE`: iShares Nasdaq 100 UCITS ETF, Xetra, EUR listing.
 - Frequency: daily.
-- Download setting: `auto_adjust=True`; OHLC prices are adjusted according to yfinance's adjustment behavior (including corporate actions reflected by the provider).
-- Saved format: CSV, one file per ticker, under `data/raw/`.
-- Date convention: the provider's market-date index is retained; end date is exclusive according to the download API.
-- Raw files are excluded from Git by `.gitignore`.
+- Download setting: `auto_adjust=True`; adjusted prices reflect provider adjustment methodology.
+- CSV output: one file per ticker in `data/raw/`.
+- Market-date index retained; download API end date is exclusive.
+- Raw files are excluded from Git.
 
-### Limitations and cautions
+## Important distinction
+These are European-listed UCITS ETFs tracking US indices. EUR listing/trading currency does not mean the underlying exposure is European or currency-hedged.
 
-Yahoo Finance data may contain errors, revisions, missing observations, and provider-specific adjustments. Verify the data and terms before using it for any consequential decision. This data is not a real-time feed and must not be used for live execution.
+## Limitations
+Yahoo data may contain errors, revisions, missing observations, and provider-specific adjustments. Verify before consequential decisions. Not a real-time feed and not for live execution.
 
-For research, record the download date, provider, ticker, date range, adjustment setting, and any cleaning decisions. Later, compare with a second source before trusting conclusions.
+Record retrieval date, provider, ticker, date range, adjustment setting, and cleaning decisions. Later compare against a second source.
