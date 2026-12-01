@@ -5,10 +5,20 @@ Static educational dashboard deployed with GitHub Pages.
 ## Workflow
 - Manual run: Actions → Build and Deploy Quant Trading Lab → Run workflow.
 - Scheduled run: every Monday at 06:17 UTC.
-- GitHub Actions fetches configured Yahoo Finance candidate histories, builds monthly statistics, writes public JSON/CSV files under `site/data`, then deploys the site.
+- The builder maintains a persistent daily price cache in `data/history/<ETF>_daily.csv`.
+- First run downloads the full available history; subsequent runs fetch from the last cached date with a 10-calendar-day overlap, merge, deduplicate and validate.
+- The pipeline commits cache changes back to the repository before deploying. If a provider request fails or returns empty data, the existing cache is retained.
+- Dashboard JSON/CSV outputs are rebuilt from the stored histories under `site/data` and deployed.
 
 ## Enable GitHub Pages
 Repository Settings → Pages → Build and deployment → Source: **GitHub Actions**. The first deployment requires this setting and repository Pages permissions.
 
-## Data interpretation
-Yahoo availability is a provider check only. ETF mappings are still candidates; this site does not confirm IBKR contracts, liquidity, spreads or execution access. Failed/short history remains visible in audit table and is not silently replaced. Dataset is research-only.
+## Market identity and data sources
+The public site is independent of IBKR. It uses ETF names/tickers and Yahoo Finance candidate symbols solely to retrieve market history. ISINs and broker-specific contract mappings are not needed for its analysis or displayed dataset. The user can later use the ETF name/ticker to locate the instrument in IBKR and execute manually; that broker-side identification is outside this site's scope.
+
+Yahoo availability is a provider check only. Data source symbols may still be candidates, not a guarantee of correct instrument identity, liquidity, spreads or execution access. Failed/short history remains visible in the audit table and is not silently replaced.
+
+## Persistence and limitations
+The cache is versioned in Git and publicly visible because the repository is public. Daily history is compact for this 30-ETF universe; if size becomes material, migrate the cache to object storage or a database. The incremental fetch uses a small overlap to refresh recent rows but does not independently validate corporate-action adjustments or vendor methodology.
+
+The dashboard is research-only; not a trading signal or financial advice.
