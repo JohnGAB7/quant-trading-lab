@@ -75,7 +75,7 @@ def test_empty_incremental_response_does_not_overwrite_cache(tmp_path, monkeypat
     original.to_csv(cache / "TEST_daily.csv", index=False)
 
     calls = []
-    responses = [pd.DataFrame()]
+    responses = [pd.DataFrame(), pd.DataFrame(), pd.DataFrame()]
     monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: FakeTicker(symbol, responses, calls))
 
     result, mode = builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
@@ -93,3 +93,22 @@ def test_configured_universe_has_30_candidates_and_yahoo_symbols():
     assert all(item["ticker"] and item["name"] and item["symbol"] for item in items)
     assert len({item["ticker"] for item in items}) == 30
     assert any(item["ticker"] == "Japan" and item["group"] == "Country" for item in items)
+
+
+def test_fetch_history_retries_transient_errors(monkeypatch):
+    calls = []
+
+    class RetryTicker:
+        def history(self, **kwargs):
+            calls.append(kwargs)
+            if len(calls) < 3:
+                raise RuntimeError("temporary network failure")
+            return history_frame(["2024-01-02"], [10])
+
+    monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: RetryTicker())
+    monkeypatch.setattr(builder.time, "sleep", lambda _: None)
+
+    result = builder.fetch_history("TEST.DE", period="max")
+
+    assert len(calls) == 3
+    assert not result.empty
