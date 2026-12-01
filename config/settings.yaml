@@ -8,34 +8,36 @@ account:
   max_open_positions: 2
   leverage: 0
 market:
+  # IBKR watchlist instruments; validate exact listing, exchange, currency, and vendor symbol before data download.
   core:
-    - EUNL.DE # MSCI World developed
-    - EMIM.AS # Emerging Markets IMI
-    - IUSN.DE # Developed small caps
+    - SPPW # SPDR MSCI World
+    - EMIM # iShares Core MSCI Emerging Markets IMI
+    - IUSN # iShares MSCI World Small Cap
   benchmarks:
-    - SXR8.DE
-    - SXRV.DE
-    - EXSA.DE
-    - SPYI.DE # MSCI ACWI IMI global benchmark
-    - XMK9.DE
-    - QDV5.DE
+    - SPYI # SPDR MSCI ACWI IMI
+    - SPYL # SPDR S&P 500
+    - SXRV # iShares Nasdaq-100
+    - EUN2 # EURO STOXX 50
+    - EXSA # STOXX Europe 600
+    - XNKY # Japan - validate mapping
+    - IIND # India - validate mapping
+  factors:
+    - ZPRV # SPDR US Small Cap Value
+    - ZPRX # SPDR Europe Small Cap Value
+    - XDEM # World Momentum - validate mapping
   thematic:
-    - SEC0.DE
-    - XAIX.DE
-    - WTI2.DE
-    - W1TB.DE
-    - L0CK.DE
-    - CBRS.DE
-    - IROB.DE
-    - 2B76.DE
-    - DFEN.DE
-    - U3O8.DE # Uranium miners
-    - IQQH.DE
+    - SEC0 # Semiconductors
+    - XAIX # AI & Big Data
+    - LOCK # Digital Security / cybersecurity
+    - QDVE # US information technology
+    - IROB # Robotics - validate mapping
+    - U3O8 # Uranium miners
+    - ZPRR # Russell 2000 US small caps
   timeframe: 1d
-  exchange_preference: XETRA
+  exchange_preference: European listings / EUR when available
   trading_currency_preference: EUR
 backtest:
-  commission_per_trade: 0.0 # placeholder
+  commission_per_trade: 0.0 # placeholder; research actual broker costs
   slippage_bps: 5
   spread_bps: 2
   start_date: "2015-01-01"
