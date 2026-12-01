@@ -1,28 +1,106 @@
-"""Build the public GitHub Pages seasonality dataset from configured ETF candidates."""
+"""Build the public seasonality dashboard using a persistent, incremental ETF price cache."""
 from __future__ import annotations
+
 import json
-from datetime import datetime, timezone
-from pathlib import Path
+import re
 import sys
-import yaml
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 import pandas as pd
+import yaml
 import yfinance as yf
 
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/"src"))
-from trading_lab.seasonality import analyze_seasonality
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from trading_lab.seasonality import analyze_seasonality  # noqa: E402
 
-def configured():
-    cfg=yaml.safe_load((ROOT/"config/settings.yaml").read_text(encoding="utf-8"))
-    groups=cfg.get("market",{})
-    out=[]
-    for group,key in [("Core","core_reference"),("Benchmark","benchmarks"),("Country","countries"),("Factor","factors"),("Theme","themes")]:
-        for row in groups.get(key,[]):
-            ticker=row.get("ticker") or row.get("market")
-            symbol=row.get("yahoo_symbol") or row.get("yahoo_symbol_candidate")
+HISTORY_DIR = ROOT / "data" / "history"
+SITE_DATA_DIR = ROOT / "site" / "data"
+PRICE_COLUMNS = ["Date", "Open", "High", "Low", "Close", "Volume"]
+
+
+def configured() -> list[dict]:
+    cfg = yaml.safe_load((ROOT / "config/settings.yaml").read_text(encoding="utf-8"))
+    market = cfg.get("market", {})
+    out = []
+    for group, key in [
+        ("Core", "core_reference"),
+        ("Benchmark", "benchmarks"),
+        ("Country", "countries"),
+        ("Factor", "factors"),
+        ("Theme", "themes"),
+    ]:
+        for row in market.get(key, []):
+            ticker = row.get("ticker") or row.get("market")
+            symbol = row.get("yahoo_symbol") or row.get("yahoo_symbol_candidate")
             if ticker and symbol:
-                out.append({"ticker":ticker,"name":row.get("name") or row.get("product") or ticker,"group":group,"symbol":symbol,"isin":row.get("isin","")})
+                out.append({
+                    "ticker": str(ticker),
+                    "name": row.get("name") or row.get("product") or str(ticker),
+                    "group": group,
+                    "symbol": str(symbol),
+                })
     return out
+
+
+def history_path(ticker: str) -> Path:
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", ticker)
+    return HISTORY_DIR / f"{safe}_daily.csv"
+
+
+def normalize_history(frame: pd.DataFrame) -> pd.DataFrame:
+    if frame is None or frame.empty:
+        return pd.DataFrame(columns=PRICE_COLUMNS)
+    frame = frame.reset_index()
+    date_col = "Date" if "Date" in frame.columns else frame.columns[0]
+    dates = pd.to_datetime(frame[date_col], errors="coerce")
+    if getattr(dates.dt, "tz", None) is not None:
+        dates = dates.dt.tz_localize(None)
+    out = pd.DataFrame({"Date": dates.dt.strftime("%Y-%m-%d")})
+    for col in PRICE_COLUMNS[1:]:
+        out[col] = pd.to_numeric(frame[col], errors="coerce") if col in frame.columns else pd.NA
+    out = out.dropna(subset=["Date", "Close"])
+    out = out[out["Close"] > 0]
+    return out[PRICE_COLUMNS].drop_duplicates("Date", keep="last").sort_values("Date")
+
+
+def load_existing(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame(columns=PRICE_COLUMNS)
+    try:
+        existing = pd.read_csv(path)
+        return normalize_history(existing)
+    except Exception as exc:
+        raise RuntimeError(f"Existing history file cannot be read; refusing to overwrite: {exc}") from exc
+
+
+def update_history(item: dict) -> tuple[pd.DataFrame, str]:
+    path = history_path(item["ticker"])
+    existing = load_existing(path)
+    if existing.empty:
+        fetched = yf.Ticker(item["symbol"]).history(period="max", interval="1d", auto_adjust=True, actions=False)
+        mode = "initial_full_history"
+    else:
+        last_date = pd.to_datetime(existing["Date"]).max()
+        # Overlap by 10 calendar days to revise recent provider values and avoid gaps.
+        start = (last_date - timedelta(days=10)).strftime("%Y-%m-%d")
+        fetched = yf.Ticker(item["symbol"]).history(start=start, interval="1d", auto_adjust=True, actions=False)
+        mode = "incremental"
+    incoming = normalize_history(fetched)
+    if incoming.empty:
+        if existing.empty:
+            raise RuntimeError("Provider returned no history for initial download")
+        # Never replace good cache with an empty/failed incremental response.
+        return existing, "no_new_data"
+    combined = pd.concat([existing, incoming], ignore_index=True)
+    combined = normalize_history(combined)
+    if combined.empty or combined["Close"].isna().any():
+        raise RuntimeError("Merged history failed validation")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_csv(path, index=False)
+    return combined, mode
+
 
 def json_value(value):
     if pd.isna(value):
@@ -30,58 +108,81 @@ def json_value(value):
     if isinstance(value, bool):
         return value
     if hasattr(value, "item"):
-        value=value.item()
+        value = value.item()
     if isinstance(value, (int, float)):
         return float(value)
     return str(value)
 
+
 def main():
-    site=ROOT/"site"; data=site/"data"; raw=ROOT/"data/raw"
-    data.mkdir(parents=True,exist_ok=True); raw.mkdir(parents=True,exist_ok=True)
-    records=configured(); series={}; audit=[]
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    records = configured()
+    series, audit = {}, []
+
     for item in records:
-        row={**item,"status":"PENDING","rows":0,"start":None,"end":None,"valid_close_rows":0,"notes":""}
+        row = {**item, "status": "PENDING", "rows": 0, "start": None, "end": None,
+               "valid_close_rows": 0, "update_mode": "", "notes": ""}
         try:
-            hist=yf.Ticker(item["symbol"]).history(period="max",interval="1d",auto_adjust=True,actions=False)
-            if hist is None or hist.empty or "Close" not in hist:
-                row["status"]="NO_DATA"; row["notes"]="Provider returned empty history"
+            hist, mode = update_history(item)
+            row["update_mode"] = mode
+            dates = pd.to_datetime(hist["Date"], errors="coerce")
+            close = pd.to_numeric(hist["Close"], errors="coerce")
+            valid = dates.notna() & close.notna() & (close > 0)
+            hist = hist.loc[valid].copy()
+            dates, close = dates.loc[valid], close.loc[valid]
+            s = pd.Series(close.values, index=dates, name=item["ticker"]).sort_index()
+            s = s[~s.index.duplicated(keep="last")]
+            row["rows"] = len(hist)
+            row["valid_close_rows"] = len(s)
+            row["start"] = str(s.index.min().date()) if len(s) else None
+            row["end"] = str(s.index.max().date()) if len(s) else None
+            if len(s) < 24:
+                row["status"] = "SHORT_HISTORY"
+                row["notes"] = "Less than 24 valid daily observations"
             else:
-                hist=hist.reset_index()
-                datecol="Date" if "Date" in hist.columns else hist.columns[0]
-                close=pd.to_numeric(hist["Close"],errors="coerce")
-                dates=pd.to_datetime(hist[datecol],errors="coerce").dt.tz_localize(None)
-                valid=close.notna()&(close>0)&dates.notna()
-                hist=hist.loc[valid].copy()
-                hist["Date"]=dates.loc[valid].dt.strftime("%Y-%m-%d")
-                hist["Close"]=close.loc[valid]
-                hist[["Date","Close"]].to_csv(raw/(item["ticker"]+"_daily.csv"),index=False)
-                s=pd.Series(hist["Close"].values,index=pd.to_datetime(hist["Date"]),name=item["ticker"]).sort_index()
-                s=s[~s.index.duplicated(keep="last")]
-                if len(s)<24:
-                    row["status"]="SHORT_HISTORY";row["notes"]="Less than 24 valid daily observations"
-                else:
-                    row["status"]="OK";series[item["ticker"]]=s
-                row["rows"]=len(hist);row["valid_close_rows"]=len(s);row["start"]=str(s.index.min().date());row["end"]=str(s.index.max().date())
+                row["status"] = "OK"
+                series[item["ticker"]] = s
+            print(f'{item["ticker"]} {item["symbol"]} {row["status"]} {row["rows"]} ({mode})')
         except Exception as exc:
-            row["status"]="ERROR";row["notes"]=str(exc)[:300]
-        audit.append(row); print(item["ticker"],item["symbol"],row["status"],row["rows"])
-    metrics, ym=analyze_seasonality(series,min_obs=8)
-    byticker={}
-    for ticker,grp in metrics.groupby("ticker"):
-        byticker[ticker]=[]
-        for _,r in grp.sort_values("month").iterrows():
-            byticker[ticker].append({k:json_value(v) for k,v in r.items() if k not in ["ticker","month_name"]})
-    etfs=[]
-    auditmap={x["ticker"]:x for x in audit}
+            row["status"] = "ERROR"
+            row["notes"] = str(exc)[:300]
+            print(f'{item["ticker"]} {item["symbol"]} ERROR: {row["notes"]}')
+        audit.append(row)
+
+    metrics, year_month = analyze_seasonality(series, min_obs=8)
+    by_ticker = {}
+    for ticker, group in metrics.groupby("ticker"):
+        by_ticker[ticker] = [
+            {k: json_value(v) for k, v in r.items() if k not in ["ticker", "month_name"]}
+            for _, r in group.sort_values("month").iterrows()
+        ]
+
+    audit_map = {r["ticker"]: r for r in audit}
+    etfs = []
     for item in records:
-        a=auditmap[item["ticker"]]
-        etfs.append({**item,"status":a["status"],"start":a["start"],"end":a["end"],"months":byticker.get(item["ticker"],[None]*12)})
-    start=min((x["start"] for x in audit if x["start"]),default=None)
-    end=max((x["end"] for x in audit if x["end"]),default=None)
-    payload={"generated_at":datetime.now(timezone.utc).isoformat(),"history_start":start,"history_end":end,"etfs":etfs,"audit":audit}
-    (data/"seasonality.json").write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2),encoding="utf-8")
-    pd.DataFrame(audit).to_csv(data/"audit.csv",index=False)
-    metrics.to_csv(data/"monthly_metrics.csv",index=False)
-    ym.to_csv(data/"year_month_returns.csv",index=False)
-    print("JSON dataset generated:",data/"seasonality.json","| valid series:",len(series),"of",len(records))
-if __name__=="__main__": main()
+        a = audit_map[item["ticker"]]
+        # No ISIN or broker-specific contract data belongs in this public market-analysis site.
+        etfs.append({**item, "status": a["status"], "start": a["start"], "end": a["end"],
+                     "months": by_ticker.get(item["ticker"], [None] * 12)})
+
+    starts = [r["start"] for r in audit if r["start"]]
+    ends = [r["end"] for r in audit if r["end"]]
+    payload = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "history_start": min(starts, default=None),
+        "history_end": max(ends, default=None),
+        "etfs": etfs,
+        "audit": audit,
+    }
+    (SITE_DATA_DIR / "seasonality.json").write_text(
+        json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8"
+    )
+    pd.DataFrame(audit).to_csv(SITE_DATA_DIR / "audit.csv", index=False)
+    metrics.to_csv(SITE_DATA_DIR / "monthly_metrics.csv", index=False)
+    year_month.to_csv(SITE_DATA_DIR / "year_month_returns.csv", index=False)
+    print(f"Dataset generated. Valid series: {len(series)} / {len(records)}")
+
+
+if __name__ == "__main__":
+    main()
