@@ -44,10 +44,23 @@ def test_initial_download_fetches_full_history_and_persists(tmp_path, monkeypatc
     assert calls == [("TEST.DE", {"period": "max", "interval": "1d", "auto_adjust": True, "actions": False})]
     assert list(result["Close"]) == [10, 11]
     assert (cache / "TEST_daily.csv").exists()
+    assert (cache / "TEST_metadata.json").exists()
 
 
 def cache_frame(dates, closes):
     return builder.normalize_history(history_frame(dates, closes))
+
+
+def cache_metadata(path, symbol="TEST.DE"):
+    path.write_text(
+        __import__("json").dumps({
+            "ticker": "TEST",
+            "provider_symbol": symbol,
+            "last_full_refresh": builder.datetime.now(builder.timezone.utc).isoformat(),
+            "last_updated": builder.datetime.now(builder.timezone.utc).isoformat(),
+        }),
+        encoding="utf-8",
+    )
 
 
 def test_incremental_fetch_overlaps_ten_days_and_deduplicates(tmp_path, monkeypatch):
@@ -55,6 +68,7 @@ def test_incremental_fetch_overlaps_ten_days_and_deduplicates(tmp_path, monkeypa
     monkeypatch.setattr(builder, "HISTORY_DIR", cache)
     cache.mkdir()
     cache_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+    cache_metadata(cache / "TEST_metadata.json")
 
     calls = []
     responses = [history_frame(["2024-01-05", "2024-01-15", "2024-01-16"], [12, 16, 17])]
@@ -74,6 +88,7 @@ def test_empty_incremental_response_does_not_overwrite_cache(tmp_path, monkeypat
     cache.mkdir()
     original = cache_frame(["2024-01-01", "2024-01-15"], [10, 15])
     original.to_csv(cache / "TEST_daily.csv", index=False)
+    cache_metadata(cache / "TEST_metadata.json")
 
     calls = []
     responses = [pd.DataFrame(), pd.DataFrame(), pd.DataFrame()]
@@ -135,3 +150,14 @@ def test_validate_payload_rejects_missing_months():
     payload["etfs"][0]["months"] = [None] * 11
     with pytest.raises(RuntimeError, match="12 monthly rows"):
         builder.validate_payload(payload, expected_count=30)
+
+
+def test_cache_rejects_provider_symbol_change(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    cache.mkdir()
+    cache_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+    cache_metadata(cache / "TEST_metadata.json", symbol="OLD.DE")
+
+    with pytest.raises(RuntimeError, match="Cache identity mismatch"):
+        builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
