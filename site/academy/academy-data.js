@@ -4,7 +4,7 @@ const ACADEMY_DATA = {
       "id": "foundations",
       "title": "Foundations",
       "subtitle": "Probability, statistics, returns and mathematical building blocks",
-      "cat": "Rendements & statistiques",
+      "category": "Rendements & statistiques",
       "icon": "◉",
       "desc": "Build intuition for financial returns, distributions, uncertainty and dependence."
     },
@@ -12,7 +12,7 @@ const ACADEMY_DATA = {
       "id": "econometrics",
       "title": "Econometrics",
       "subtitle": "Inference, regression, diagnostics and model assumptions",
-      "cat": "Économétrie",
+      "category": "Économétrie",
       "icon": "⌁",
       "desc": "Understand statistical inference and the assumptions behind empirical models."
     },
@@ -20,7 +20,7 @@ const ACADEMY_DATA = {
       "id": "time-series",
       "title": "Time Series",
       "subtitle": "Temporal dependence, stationarity and forecasting",
-      "cat": "Séries temporelles",
+      "category": "Séries temporelles",
       "icon": "↝",
       "desc": "Explore how observations evolve through time and how temporal structure is modeled."
     },
@@ -28,7 +28,7 @@ const ACADEMY_DATA = {
       "id": "technical-analysis",
       "title": "Technical Analysis",
       "subtitle": "Trend, momentum, volatility and price-derived indicators",
-      "cat": "Séries temporelles & indicateurs",
+      "category": "Séries temporelles & indicateurs",
       "icon": "⌖",
       "desc": "Learn to interpret technical indicators as descriptive tools—not standalone signals."
     },
@@ -36,7 +36,7 @@ const ACADEMY_DATA = {
       "id": "machine-learning",
       "title": "Machine Learning",
       "subtitle": "Features, validation, model complexity and learning",
-      "cat": "Machine Learning",
+      "category": "Machine Learning",
       "icon": "⌘",
       "desc": "Apply predictive modeling while managing leakage, overfitting and validation."
     },
@@ -44,7 +44,7 @@ const ACADEMY_DATA = {
       "id": "portfolio-risk",
       "title": "Portfolio & Risk",
       "subtitle": "Diversification, drawdown, volatility and risk measures",
-      "cat": "Risque & portefeuille",
+      "category": "Risque & portefeuille",
       "icon": "◇",
       "desc": "Measure risk and portfolio interactions beyond single-asset returns."
     },
@@ -52,7 +52,7 @@ const ACADEMY_DATA = {
       "id": "research",
       "title": "Research & Backtesting",
       "subtitle": "Experiment design, backtests, robustness and costs",
-      "cat": "Backtesting & validation",
+      "category": "Backtesting & validation",
       "icon": "⚗",
       "desc": "Design credible quantitative experiments and validate them chronologically."
     }
