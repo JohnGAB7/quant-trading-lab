@@ -63,3 +63,13 @@ Research snapshot, not investment advice or a buy-list. The 30 ETF candidates ar
 
 ## Gate before data downloads or trade consideration
 Confirm fund/ISIN, IBKR contract, exchange, currency, Yahoo/provider symbol, available history, adjusted prices/corporate actions, spread, liquidity and fees. Unresolved instruments are blocked from download. Correlation and overlap must be considered.
+
+## Audit update — verified country selections (2026-12-01)
+
+- **France:** iShares MSCI France UCITS ETF, ISIN IE00BP3QZJ36; Xetra EUR ticker IS3U; provider candidate IS3U.DE. Preliminary listing and product data cross-checked via justETF.
+- **Switzerland:** Amundi MSCI Switzerland UCITS ETF CHF Acc, ISIN LU1681044993; Xetra EUR Bloomberg ticker 18MN GY; provider candidate 18MN.DE. This is a CHF-denominated fund/share class trading in EUR on Xetra; currency exposure is not hedged merely by EUR trading.
+- **China:** Franklin FTSE China UCITS ETF, ISIN IE00BHZRR147; Xetra EUR ticker FLXC; provider candidate FLXC.DE. Product data indicates accumulating, physical, TER 0.19%, inception 2019; provisional replacement for prior Xtrackers candidate.
+- **Taiwan:** Franklin FTSE Taiwan UCITS ETF, ISIN IE000CM02H85; Xetra EUR ticker FLXT. Provider ticker still requires direct data-provider validation.
+- **South Korea:** Franklin FTSE Korea UCITS ETF, ISIN IE00BHZRR030; Xetra EUR ticker FLXK. Provider ticker still requires direct data-provider validation.
+
+These are product/listing cross-checks, not confirmation of IBKR contracts or provider historical-data symbols. Mapping validation remains false until the data provider and IBKR contract are confirmed.
