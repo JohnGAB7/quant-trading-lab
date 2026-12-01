@@ -195,3 +195,23 @@ def test_cache_without_metadata_is_rejected(tmp_path, monkeypatch):
 
     with pytest.raises(RuntimeError, match="metadata missing"):
         builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
+
+
+def test_scanner_metrics_calculates_trend_and_momentum():
+    dates = pd.bdate_range("2025-01-01", periods=260)
+    prices = pd.Series(range(100, 360), index=dates, name="TEST")
+    result = builder.calculate_scanner_metrics({"TEST": prices})["TEST"]
+    assert result["scanner_status"] == "READY"
+    assert result["return_3m"] is not None
+    assert result["sma200"] is not None
+    assert result["trend_score"] == 3
+    assert 0 <= result["score"] <= 100
+
+
+def test_scanner_metrics_does_not_score_short_history():
+    dates = pd.bdate_range("2025-01-01", periods=90)
+    prices = pd.Series(range(100, 190), index=dates, name="SHORT")
+    result = builder.calculate_scanner_metrics({"SHORT": prices})["SHORT"]
+    assert result["scanner_status"] == "INSUFFICIENT_HISTORY"
+    assert result["score"] is None
+    assert result["return_3m"] is not None
