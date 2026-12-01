@@ -2,7 +2,7 @@
 import argparse
 from .data import download_prices
 
-DEFAULT_TICKERS = ["EUNL.DE","EMIM.AS","IUSN.DE","SXR8.DE","SXRV.DE","EXSA.DE","SPYI.DE","XMK9.DE","QDV5.DE","SEC0.DE","XAIX.DE","WTI2.DE","W1TB.DE","L0CK.DE","CBRS.DE","IROB.DE","2B76.DE","DFEN.DE","NUK.DE","IQQH.DE"]
+DEFAULT_TICKERS = ["EUNL.DE","EMIM.AS","IUSN.DE","SXR8.DE","SXRV.DE","EXSA.DE","SPYI.DE","XMK9.DE","QDV5.DE","SEC0.DE","XAIX.DE","WTI2.DE","W1TB.DE","L0CK.DE","CBRS.DE","IROB.DE","2B76.DE","DFEN.DE","U3O8.DE","IQQH.DE"]
 
 def build_parser():
     parser = argparse.ArgumentParser(description="Download daily ETF research data.")
