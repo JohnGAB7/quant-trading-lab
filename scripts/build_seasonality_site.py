@@ -136,6 +136,23 @@ def json_value(value):
     return str(value)
 
 
+def validate_payload(payload: dict, expected_count: int) -> None:
+    etfs = payload.get("etfs", [])
+    audit = payload.get("audit", [])
+    if expected_count <= 0 or len(etfs) != expected_count or len(audit) != expected_count:
+        raise RuntimeError("Dataset validation failed: ETF/audit count does not match configured universe")
+    tickers = [item.get("ticker") for item in etfs]
+    if len(set(tickers)) != expected_count or any(not ticker for ticker in tickers):
+        raise RuntimeError("Dataset validation failed: missing or duplicate ETF tickers")
+    for item in etfs:
+        months = item.get("months")
+        if not isinstance(months, list) or len(months) != 12:
+            raise RuntimeError(f"Dataset validation failed: {item.get('ticker')} must contain 12 monthly rows")
+    good = sum(row.get("status") == "OK" for row in audit)
+    if good < MIN_VALID_ETFS:
+        raise RuntimeError(f"Dataset validation failed: only {good} usable series, minimum {MIN_VALID_ETFS}")
+
+
 def main():
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -209,12 +226,20 @@ def main():
         "etfs": etfs,
         "audit": audit,
     }
-    (SITE_DATA_DIR / "seasonality.json").write_text(
-        json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8"
-    )
-    pd.DataFrame(audit).to_csv(SITE_DATA_DIR / "audit.csv", index=False)
-    metrics.to_csv(SITE_DATA_DIR / "monthly_metrics.csv", index=False)
-    year_month.to_csv(SITE_DATA_DIR / "year_month_returns.csv", index=False)
+    validate_payload(payload, expected_count=len(records))
+    json_path = SITE_DATA_DIR / "seasonality.json"
+    json_tmp = json_path.with_suffix(".json.tmp")
+    json_tmp.write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf-8")
+    json_tmp.replace(json_path)
+    for frame, filename in [
+        (pd.DataFrame(audit), "audit.csv"),
+        (metrics, "monthly_metrics.csv"),
+        (year_month, "year_month_returns.csv"),
+    ]:
+        target = SITE_DATA_DIR / filename
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        frame.to_csv(temporary, index=False)
+        temporary.replace(target)
     print(f"Dataset generated. Valid and fresh series: {len(series)} / {len(records)}")
 
 
