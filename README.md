@@ -4,40 +4,17 @@ Quantitative research lab for systematic swing trading, ETF scanning, backtestin
 
 > Educational only; no financial advice or return guarantees. Initial phase is simulation-only.
 
-## Watchlist universe (20 max)
+## Target universe: 30 ETFs
 
-### Core priority (3)
-- **SPPW** — SPDR MSCI World (developed markets; TER 0.12%)
-- **EMIM** — iShares Core MSCI Emerging Markets IMI
-- **IUSN** — iShares MSCI World Small Cap
+- **Core (3):** SPPW MSCI World; EMIM Emerging Markets IMI; IUSN World Small Cap.
+- **Benchmarks (4):** SPYI ACWI IMI; SPYL S&P 500; SXRV Nasdaq-100; EXSA STOXX Europe 600.
+- **Country markets (14):** Japan, China, Taiwan, South Korea, India, UK, Germany, France, Canada, Australia, Switzerland, Brazil, Mexico, South Africa.
+- **Factors (3):** ZPRV US Small Cap Value; ZPRX Europe Small Cap Value; XDEM World Momentum.
+- **Themes (6):** SEC0 semiconductors; XAIX AI & Big Data; LOCK cybersecurity; QDVE US IT; IROB robotics; U3O8 uranium.
 
-### Benchmarks / regional rotation (7)
-- **SPYI** — SPDR MSCI ACWI IMI
-- **SPYL** — SPDR S&P 500
-- **SXRV** — iShares Nasdaq-100
-- **EUN2** — EURO STOXX 50
-- **EXSA** — STOXX Europe 600
-- **XNKY** — Japan (exact mapping to validate)
-- **IIND** — India (exact mapping to validate)
+Country ETFs are selected by exposure and candidate ISINs; the IBKR ticker, exchange, trading currency, Yahoo/provider symbol and available history remain subject to validation. See `docs/etf_universe_audit_2026-12-01.md` and `config/settings.yaml`.
 
-### Factor exposures (3)
-- **ZPRV** — US Small Cap Value
-- **ZPRX** — Europe Small Cap Value
-- **XDEM** — World Momentum (exact mapping to validate)
-
-### Tactical themes (7)
-- **SEC0** — Semiconductors
-- **XAIX** — AI & Big Data
-- **LOCK** — Digital Security / cybersecurity
-- **QDVE** — US Information Technology
-- **IROB** — Robotics (exact mapping to validate)
-- **U3O8** — Uranium miners
-- **ZPRR** — Russell 2000 US Small Cap
-
-Core trio is always highlighted. Other ETFs are candidates for tactical ranking, not a simultaneous buy list. ETFs overlap substantially; the scanner should account for correlations, common holdings and concentration.
-
-## Ticker/data validation is a required first step
-The list uses tickers seen in the user's IBKR watchlist. Before download, confirm instrument identity, ISIN, listing venue, trading currency, vendor symbol, history availability, spread/liquidity and data quality. Never silently substitute a symbol. IBKR ticker and Yahoo Finance symbols may differ.
+The universe is an opportunity scanner, not a buy-list. ETF overlap and correlation must be accounted for before signals are treated as independent.
 
 ## Setup
 Python 3.11+ recommended.
@@ -51,7 +28,7 @@ pip install -r requirements.txt
 ```
 
 ## Download
-After the symbol mapping audit, download via CLI using confirmed vendor symbols.
+Only download symbols after mapping/venue validation.
 ```powershell
 $env:PYTHONPATH = "src"
 python -m trading_lab.cli --tickers <validated-symbols> --start 2015-01-01
@@ -64,12 +41,12 @@ $env:PYTHONPATH = "src"
 pytest
 ```
 
-## Research workflow
-1. Validate instrument mappings and market-data availability.
-2. Keep core ETF dashboard separate from tactical ranking.
-3. Rank by relative strength/momentum, trend, volatility, drawdown, liquidity/spread proxies and setup.
-4. De-duplicate correlated instruments and common underlying exposure.
-5. Backtest with costs, spreads, slippage, no look-ahead; evaluate drawdown, expectancy, profit factor, turnover and robustness.
-6. Compare against benchmarks; walk-forward/out-of-sample; paper trade before real capital.
+## Workflow
+1. Validate product identity, ISIN, listing, currency, vendor symbol, history and spread/liquidity.
+2. Download and validate daily OHLCV.
+3. Exploratory analysis: returns, volatility, drawdown, correlation, missing observations.
+4. Scanner: relative strength, trend, setup, volatility and liquidity.
+5. Backtest with costs, no look-ahead, out-of-sample and walk-forward checks.
+6. Paper trade before live trading.
 
 No leverage, averaging down or revenge trading. Risk rules and capital allocation remain provisional.
