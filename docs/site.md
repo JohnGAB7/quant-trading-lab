@@ -19,7 +19,7 @@ Repository Settings → Pages → Build and deployment → Source: **GitHub Acti
 ## Market identity and data sources
 The public site is independent of IBKR. It uses ETF names/tickers and Yahoo Finance candidate symbols solely to retrieve market history. ISINs and broker-specific contract mappings are not needed for its analysis or displayed dataset. The user can later use the ETF name/ticker to locate the instrument in IBKR and execute manually; that broker-side identification is outside this site's scope.
 
-Yahoo availability is a provider check only. Data source symbols may still be candidates, not a guarantee of correct instrument identity, liquidity, spreads or execution access. Failed/short history remains visible in the audit table and is not silently replaced.
+Yahoo availability is a provider check only (the audit now counts only positive Close values). Data source symbols may still be candidates, not a guarantee of correct instrument identity, liquidity, spreads or execution access. Failed/short history remains visible in the audit table and is not silently replaced.
 
 ## Persistence and limitations
 The cache is versioned in Git and publicly visible because the repository is public. Daily history is compact for this 30-ETF universe; if size becomes material, migrate the cache to object storage or a database. The incremental fetch uses a small overlap to refresh recent rows but does not independently validate corporate-action adjustments or vendor methodology.
