@@ -54,14 +54,16 @@ def validate_symbol(symbol: str, period: str = "3mo") -> dict:
         )
         if hist is None or hist.empty:
             return {
-                "symbol": symbol, "status": "NO_DATA", "rows": 0,
+                "symbol": symbol, "status": "NO_DATA", "rows": 0, "valid_close_rows": 0,
                 "first_date": "", "last_date": "", "median_volume": "",
                 "currency": "", "error": "Empty history returned",
             }
 
         close = hist.get("Close")
         volume = hist.get("Volume")
-        valid_close = close.dropna() if close is not None else pd.Series(dtype=float)
+        valid_close = pd.to_numeric(close, errors="coerce") if close is not None else pd.Series(dtype=float)
+        valid_close = valid_close.dropna()
+        valid_close = valid_close[valid_close > 0]
         median_volume = (
             float(volume.dropna().median())
             if volume is not None and not volume.dropna().empty else None
@@ -79,6 +81,7 @@ def validate_symbol(symbol: str, period: str = "3mo") -> dict:
             "symbol": symbol,
             "status": "OK" if len(valid_close) else "INVALID_CLOSE",
             "rows": int(len(hist)),
+            "valid_close_rows": int(len(valid_close)),
             "first_date": str(hist.index.min().date()),
             "last_date": str(hist.index.max().date()),
             "median_volume": median_volume,
@@ -87,7 +90,7 @@ def validate_symbol(symbol: str, period: str = "3mo") -> dict:
         }
     except Exception as exc:
         return {
-            "symbol": symbol, "status": "ERROR", "rows": 0,
+            "symbol": symbol, "status": "ERROR", "rows": 0, "valid_close_rows": 0,
             "first_date": "", "last_date": "", "median_volume": "",
             "currency": "", "error": f"{type(exc).__name__}: {exc}",
         }
