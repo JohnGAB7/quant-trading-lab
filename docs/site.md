@@ -25,3 +25,8 @@ Yahoo availability is a provider check only (the audit now counts only positive 
 The cache is versioned in Git and publicly visible because the repository is public. Daily history is compact for this 30-ETF universe; if size becomes material, migrate the cache to object storage or a database. The incremental fetch uses a small overlap to refresh recent rows but does not independently validate corporate-action adjustments or vendor methodology.
 
 The dashboard is research-only; not a trading signal or financial advice.
+
+
+## ETF Research Dashboard
+
+The public dashboard now includes an ETF scanner, group filters, ranking by trailing returns or a transparent heuristic score, a deep-dive metrics panel, and trailing price charts. Scanner metrics are generated from available daily histories: 1/3/6/12-month returns, SMA20/50/200, trend alignment, 20/63-day annualized volatility, and drawdown from the trailing 252-session high. The composite score is an uncalibrated descriptive heuristic and is not a forecast or signal. Shorter histories are eligible for scanning once 60 observations and freshness requirements are met; trend scores require sufficient data for SMA200. Seasonality is calculated only for ETFs with at least eight years of daily history, and monthly cells require at least eight yearly observations. ETFs without enough history remain visible with missing values, not zeros. The payload also contains the trailing 252 daily closes for charting.
