@@ -24,11 +24,11 @@ market:
     - {market: Taiwan, product: "Franklin FTSE Taiwan", isin: IE000CM02H85, ibkr_symbol_candidate: FLXT, yahoo_symbol_candidate: FLXT.DE, mapping_verified: false}
     - {market: South Korea, product: "Franklin FTSE Korea", isin: IE00BHZRR030, ibkr_symbol_candidate: FLXK, yahoo_symbol_candidate: FLXK.DE, mapping_verified: false}
     - {market: India, product: "iShares MSCI India", isin: IE00BZCQB185, ibkr_symbol_candidate: QDV5, yahoo_symbol_candidate: QDV5.DE, mapping_verified: false}
-    - {market: United Kingdom, product: "iShares MSCI UK", isin: null, ibkr_symbol_candidate: CSUK, yahoo_symbol_candidate: CSUK.L, mapping_verified: false}
+    - {market: United Kingdom, product: "iShares MSCI UK UCITS ETF Acc", isin: IE00B539F030, ibkr_symbol_candidate: SXR3, yahoo_symbol_candidate: SXR3.DE, mapping_verified: false}
     - {market: Germany, product: "iShares Core DAX", isin: DE0005933931, ibkr_symbol_candidate: EXS1, yahoo_symbol_candidate: EXS1.DE, mapping_verified: false}
     - {market: France, product: "iShares MSCI France UCITS ETF", isin: IE00BP3QZJ36, ibkr_symbol_candidate: IS3U, yahoo_symbol_candidate: IS3U.DE, mapping_verified: false}
     - {market: Canada, product: "iShares MSCI Canada", isin: IE00B52SF786, ibkr_symbol_candidate: SXR2, yahoo_symbol_candidate: SXR2.DE, mapping_verified: false}
-    - {market: Australia, product: "iShares MSCI Australia", isin: IE00B5377D42, ibkr_symbol_candidate: IMAU, yahoo_symbol_candidate: IMAU.DE, mapping_verified: false}
+    - {market: Australia, product: "iShares MSCI Australia UCITS ETF", isin: IE00B5377D42, ibkr_symbol_candidate: IBC6, yahoo_symbol_candidate: IBC6.DE, mapping_verified: false}
     - {market: Switzerland, product: "Amundi MSCI Switzerland UCITS ETF CHF Acc", isin: LU1681044993, ibkr_symbol_candidate: 18MN, yahoo_symbol_candidate: 18MN.DE, mapping_verified: false}
     - {market: Brazil, product: "Franklin FTSE Brazil", isin: IE00BHZRQY00, ibkr_symbol_candidate: FLXB, yahoo_symbol_candidate: FLXB.DE, mapping_verified: false}
     - {market: Mexico, product: "Xtrackers MSCI Mexico 1C", isin: LU0476289466, ibkr_symbol_candidate: D5BI, yahoo_symbol_candidate: D5BI.DE, mapping_verified: false}
