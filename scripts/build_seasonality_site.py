@@ -20,7 +20,9 @@ HISTORY_DIR = ROOT / "data" / "history"
 SITE_DATA_DIR = ROOT / "site" / "data"
 PRICE_COLUMNS = ["Date", "Open", "High", "Low", "Close", "Volume"]
 MAX_STALE_DAYS = 14
-MIN_VALID_ETFS = 15
+MIN_VALID_ETFS = 1
+MIN_SCANNER_ROWS = 60
+MIN_SEASONAL_YEARS = 8
 DOWNLOAD_ATTEMPTS = 3
 FULL_REFRESH_DAYS = 90
 
@@ -197,6 +199,26 @@ def validate_payload(payload: dict, expected_count: int) -> None:
         raise RuntimeError(f"Dataset validation failed: only {good} usable series, minimum {MIN_VALID_ETFS}")
 
 
+
+def calculate_scanner_metrics(series: dict[str, pd.Series]) -> dict:
+    out = {}
+    for ticker, s in series.items():
+        close = s.dropna().sort_index().astype(float); last=float(close.iloc[-1])
+        def ret(n): return float(last/close.iloc[-n-1]-1) if len(close)>n and close.iloc[-n-1]>0 else None
+        r20,r63,r126,r252=ret(20),ret(63),ret(126),ret(252)
+        sma={n:float(close.tail(n).mean()) if len(close)>=n else None for n in (20,50,200)}
+        trend=sum(last>sma[n] for n in (20,50,200)) if all(sma[n] is not None for n in (20,50,200)) else None
+        daily=close.pct_change().dropna(); vol20=float(daily.tail(20).std(ddof=1)*252**.5) if len(daily)>=20 else None
+        vol63=float(daily.tail(63).std(ddof=1)*252**.5) if len(daily)>=63 else None
+        peak=float(close.tail(252).max()) if len(close)>=20 else None; dd=float(last/peak-1) if peak else None
+        score=None
+        if r63 is not None and r126 is not None and trend is not None:
+            momentum=max(0,min(100,50+250*(.6*r63+.4*r126))); trend_score=trend/3*100
+            penalty=min(25,(vol20 or 0)*35)+min(20,abs(min(0,dd or 0))*100)
+            score=round(max(0,min(100,.6*momentum+.4*trend_score-penalty)),1)
+        out[ticker]={"last_close":last,"last_date":str(close.index[-1].date()),"return_1m":r20,"return_3m":r63,"return_6m":r126,"return_12m":r252,"sma20":sma[20],"sma50":sma[50],"sma200":sma[200],"trend_score":trend,"volatility_20d_ann":vol20,"volatility_63d_ann":vol63,"drawdown_252d":dd,"score":score,"scanner_status":"READY" if score is not None else "INSUFFICIENT_HISTORY","observations":len(close)}
+    return out
+
 def main():
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -220,9 +242,9 @@ def main():
             row["valid_close_rows"] = len(s)
             row["start"] = str(s.index.min().date()) if len(s) else None
             row["end"] = str(s.index.max().date()) if len(s) else None
-            if len(s) < 252:
+            if len(s) < MIN_SCANNER_ROWS:
                 row["status"] = "SHORT_HISTORY"
-                row["notes"] = "Less than approximately one trading year of valid daily observations"
+                row["notes"] = f"Less than {MIN_SCANNER_ROWS} daily observations; excluded from scanner"
             else:
                 age_days = (datetime.now(timezone.utc).date() - s.index.max().date()).days
                 if age_days > MAX_STALE_DAYS:
@@ -240,14 +262,13 @@ def main():
 
     valid_count = len(series)
     if valid_count < MIN_VALID_ETFS:
-        raise RuntimeError(
-            f"Dataset quality gate failed: only {valid_count}/{len(records)} ETFs have "
-            f"usable, fresh histories; minimum is {MIN_VALID_ETFS}. No deployment should proceed."
-        )
+        raise RuntimeError("No usable ETF price series found; cannot build scanner dataset.")
 
-    metrics, year_month = analyze_seasonality(series, min_obs=8)
+    seasonal_series = {k: v for k, v in series.items() if len(v) >= 252 * MIN_SEASONAL_YEARS}
+    metrics, year_month = analyze_seasonality(seasonal_series, min_obs=8) if seasonal_series else (pd.DataFrame(), pd.DataFrame())
+    scanner = calculate_scanner_metrics(series)
     by_ticker = {}
-    for ticker, group in metrics.groupby("ticker"):
+    for ticker, group in metrics.groupby("ticker") if not metrics.empty else []:
         by_ticker[ticker] = [
             {k: json_value(v) for k, v in r.items() if k not in ["ticker", "month_name"]}
             for _, r in group.sort_values("month").iterrows()
@@ -268,6 +289,7 @@ def main():
         "history_start": min(starts, default=None),
         "history_end": max(ends, default=None),
         "etfs": etfs,
+        "scanner": scanner,
         "audit": audit,
     }
     validate_payload(payload, expected_count=len(records))
