@@ -6,7 +6,7 @@
 - IUSN.DE — MSCI World Small Cap (developed-market small caps).
 
 ## Regional benchmarks
-SXR8.DE (S&P 500), SXRV.DE (Nasdaq-100), EXSA.DE (STOXX Europe 600), EUN2.DE (EURO STOXX 50), XMK9.DE (Japan), QDV5.DE (India).
+SXR8.DE (S&P 500), SXRV.DE (Nasdaq-100), EXSA.DE (STOXX Europe 600), SPYI.DE (MSCI ACWI IMI global benchmark), XMK9.DE (Japan), QDV5.DE (India).
 
 ## Tactical themes
 SEC0.DE semiconductors; XAIX.DE AI & Big Data; WTI2.DE AI alternate methodology; W1TB.DE cybersecurity; L0CK.DE digital security; CBRS.DE cybersecurity alternative; IROB.DE robotics; 2B76.DE automation/robotics; DFEN.DE defense; NUK.DE uranium/nuclear; IQQH.DE clean energy.
