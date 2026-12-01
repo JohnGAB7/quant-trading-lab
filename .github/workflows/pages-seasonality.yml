@@ -1,6 +1,13 @@
 name: Build and Deploy Quant Trading Lab
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - 'site/**'
+      - 'scripts/build_seasonality_site.py'
+      - 'config/settings.yaml'
+      - '.github/workflows/pages-seasonality.yml'
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1"
