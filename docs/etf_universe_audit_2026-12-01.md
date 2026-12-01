@@ -73,3 +73,14 @@ Confirm fund/ISIN, IBKR contract, exchange, currency, Yahoo/provider symbol, ava
 - **South Korea:** Franklin FTSE Korea UCITS ETF, ISIN IE00BHZRR030; Xetra EUR ticker FLXK. Provider ticker still requires direct data-provider validation.
 
 These are product/listing cross-checks, not confirmation of IBKR contracts or provider historical-data symbols. Mapping validation remains false until the data provider and IBKR contract are confirmed.
+
+
+## Correction and validation — broad benchmarks and Canada (2026-12-01)
+
+- **SPYL:** corrected ISIN to IE000XZSV718. Xetra ticker SPYL, EUR trading currency, provider Reuters RIC SPYL.DE; accumulation, TER 0.03%, inception 31-Oct-2023. Official SSGA factsheet/listings cross-checked.
+- **EXSA:** corrected ISIN to DE0002635307 for iShares STOXX Europe 600 UCITS ETF (DE), Xetra ticker EXSA, EUR. The prior ISIN in config was incorrect.
+- **SXRV:** confirmed ISIN IE00B53SZB19, Xetra ticker SXRV, EUR, provider candidate SXRV.DE.
+- **SPPW:** confirmed ISIN IE00BFY0GT14, Xetra primary ticker SPPW, EUR, provider RIC SPPW.DE; accumulating, TER 0.12%.
+- **Canada:** iShares MSCI Canada UCITS ETF, ISIN IE00B52SF786; Xetra ticker SXR2 (EUR), provider candidate SXR2.DE. CCAU is not the Xetra ticker; it is a USD LSE listing, while CCAU.AS is the Amsterdam Reuters code.
+
+Sources consulted: SSGA official factsheets/listings for SPYL and SPPW; Deutsche Börse/justETF listing pages for SXRV and EXSA; BlackRock listing table for Canada. These product/listing checks do not prove IBKR contract availability or Yahoo Finance history. Mapping gates remain pending where indicated.
