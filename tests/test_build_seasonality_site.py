@@ -161,3 +161,37 @@ def test_cache_rejects_provider_symbol_change(tmp_path, monkeypatch):
 
     with pytest.raises(RuntimeError, match="Cache identity mismatch"):
         builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
+
+
+def test_cache_triggers_periodic_full_refresh(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    cache.mkdir()
+    cache_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+    metadata = {
+        "ticker": "TEST",
+        "provider_symbol": "TEST.DE",
+        "last_full_refresh": (builder.datetime.now(builder.timezone.utc) - builder.timedelta(days=100)).isoformat(),
+        "last_updated": "2024-01-15",
+    }
+    (cache / "TEST_metadata.json").write_text(__import__("json").dumps(metadata), encoding="utf-8")
+
+    calls = []
+    responses = [history_frame(["2024-01-01", "2024-01-15", "2024-01-16"], [10, 15, 17])]
+    monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: FakeTicker(symbol, responses, calls))
+
+    result, mode = builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
+
+    assert mode == "periodic_full_refresh"
+    assert calls[0][1]["period"] == "max"
+    assert result["Date"].tolist() == ["2024-01-01", "2024-01-15", "2024-01-16"]
+
+
+def test_cache_without_metadata_is_rejected(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    cache.mkdir()
+    cache_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+
+    with pytest.raises(RuntimeError, match="metadata missing"):
+        builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
