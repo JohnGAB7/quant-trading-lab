@@ -49,3 +49,14 @@ pytest
 6. Paper trade before any live trading.
 
 No leverage, averaging down or revenge trading. Risk rules and capital allocation remain provisional.
+
+
+## Provider-symbol audit (Yahoo Finance)
+
+Before downloading full histories, run a lightweight availability check on all configured provider symbols:
+
+```powershell
+python scripts/validate_symbols.py --period 3mo
+```
+
+The report is written to `data/reports/yahoo_symbol_audit.csv` (local data is git-ignored). It checks whether Yahoo returns recent daily data and records row count, date range, currency when available, and median volume. A successful Yahoo check does **not** validate the ISIN, IBKR contract, venue, or execution liquidity; those remain separate checks.
