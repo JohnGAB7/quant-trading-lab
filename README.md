@@ -83,3 +83,15 @@ python -m trading_lab.seasonality --input data/raw --output data/reports/seasona
 ```
 
 Generated files include a file-level data audit, monthly metrics (mean, median, positive-month rate, standard deviation, t-test, confidence interval), raw and Benjamini-Hochberg adjusted p-values, first-half/second-half direction stability, underlying year-month observations, and three heatmaps. This is exploratory descriptive research, not a trading signal. See `docs/seasonality.md`.
+
+
+## Public research website (GitHub Pages)
+
+The repository includes a static seasonality dashboard in `site/` and an automated data pipeline:
+
+- `scripts/build_seasonality_site.py` audits/downloads configured Yahoo Finance candidates, computes seasonality, and writes JSON/CSV data to `site/data/`.
+- `.github/workflows/pages-seasonality.yml` deploys the site manually or weekly (Monday 06:17 UTC).
+- To activate: Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**. The first deployment is then run from **Actions → Build and Deploy Quant Trading Lab → Run workflow**.
+- The site presents a heatmap, ETF explorer, statistics, theory and data-quality audit. It is educational, not a trading signal.
+
+The data builder is a provider availability/history check; instrument identity, IBKR contract, trading venue, liquidity and spreads still require separate validation. See `docs/site.md`.
