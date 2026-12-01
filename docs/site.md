@@ -8,6 +8,7 @@ Static educational dashboard deployed with GitHub Pages.
 - The builder maintains a persistent daily price cache in `data/history/<ETF>_daily.csv`.
 - Provider requests retry up to 3 times (2s, then 4s); repeated empty responses are treated as no data and do not erase an existing cache.
 - Data quality gate: at least 15 of 30 ETF series must have at least 252 valid daily observations and be no more than 14 calendar days stale. Otherwise the workflow fails before publishing.
+- Before output files are written, the dataset is validated for expected universe size, unique tickers, 12 monthly rows per ETF, and minimum valid-series count. Output files are replaced atomically to avoid partial artifacts.
 - First run downloads the full available history; subsequent runs fetch from the last cached date with a 10-calendar-day overlap, merge, deduplicate and validate.
 - The pipeline commits cache changes back to the repository before deploying. If a provider request fails or returns empty data, the existing cache is retained.
 - Dashboard JSON/CSV outputs are rebuilt from the stored histories under `site/data` and deployed.
