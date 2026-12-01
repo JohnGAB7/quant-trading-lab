@@ -29,7 +29,7 @@ Quantitative research lab for systematic swing-trading, ETF scanning, backtestin
 - `IROB.DE` — Robotics & automation
 - `2B76.DE` — Automation & robotics alternative
 - `DFEN.DE` — Defense
-- `NUK.DE` — Uranium & nuclear technologies
+- `U3O8.DE` — Uranium miners (Sprott)
 - `IQQH.DE` — Clean energy
 
 The core three are the structural priority. The others are a tactical opportunity universe, not a simultaneous buy-list. Thematic overlap and correlation must be monitored.
