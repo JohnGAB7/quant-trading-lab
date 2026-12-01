@@ -45,11 +45,15 @@ def test_initial_download_fetches_full_history_and_persists(tmp_path, monkeypatc
     assert (cache / "TEST_daily.csv").exists()
 
 
+def cache_frame(dates, closes):
+    return builder.normalize_history(history_frame(dates, closes))
+
+
 def test_incremental_fetch_overlaps_ten_days_and_deduplicates(tmp_path, monkeypatch):
     cache = tmp_path / "history"
     monkeypatch.setattr(builder, "HISTORY_DIR", cache)
     cache.mkdir()
-    history_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+    cache_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
 
     calls = []
     responses = [history_frame(["2024-01-05", "2024-01-15", "2024-01-16"], [12, 16, 17])]
@@ -67,7 +71,7 @@ def test_empty_incremental_response_does_not_overwrite_cache(tmp_path, monkeypat
     cache = tmp_path / "history"
     monkeypatch.setattr(builder, "HISTORY_DIR", cache)
     cache.mkdir()
-    original = history_frame(["2024-01-01", "2024-01-15"], [10, 15])
+    original = cache_frame(["2024-01-01", "2024-01-15"], [10, 15])
     original.to_csv(cache / "TEST_daily.csv", index=False)
 
     calls = []
