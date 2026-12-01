@@ -95,3 +95,10 @@ The repository includes a static seasonality dashboard in `site/` and an automat
 - The site presents a heatmap, ETF explorer, statistics, theory and data-quality audit. It is educational, not a trading signal.
 
 The data builder is a provider availability/history check; instrument identity, IBKR contract, trading venue, liquidity and spreads still require separate validation. See `docs/site.md`.
+
+
+## Persistent historical data for the public website
+
+The seasonality site is broker-independent: it analyzes ETF name/ticker plus Yahoo Finance candidate data symbols. ISIN and IBKR contract mappings are not required for the website. Execution, if any, is a separate manual step by identifying the ETF on IBKR.
+
+The Pages pipeline keeps daily OHLCV history in `data/history/<ETF>_daily.csv`. The first run downloads available history; later runs fetch only since the last cached date with a 10-day overlap, merge/deduplicate/validate, and retain the cache if a download fails. GitHub Actions commits updated cache files before deployment. See `docs/site.md`.
