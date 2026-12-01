@@ -102,3 +102,8 @@ The data builder is a provider availability/history check; instrument identity, 
 The seasonality site is broker-independent: it analyzes ETF name/ticker plus Yahoo Finance candidate data symbols. ISIN and IBKR contract mappings are not required for the website. Execution, if any, is a separate manual step by identifying the ETF on IBKR.
 
 The Pages pipeline keeps daily OHLCV history in `data/history/<ETF>_daily.csv`. The first run downloads available history; later runs fetch only since the last cached date with a 10-day overlap, merge/deduplicate/validate, and retain the cache if a download fails. GitHub Actions commits updated cache files before deployment. See `docs/site.md`.
+
+
+## ETF Research Dashboard
+
+The public dashboard now includes an ETF scanner, group filters, ranking by trailing returns or a transparent heuristic score, a deep-dive metrics panel, and trailing price charts. Scanner metrics are generated from available daily histories: 1/3/6/12-month returns, SMA20/50/200, trend alignment, 20/63-day annualized volatility, and drawdown from the trailing 252-session high. The composite score is an uncalibrated descriptive heuristic and is not a forecast or signal. Shorter histories are eligible for scanning once 60 observations and freshness requirements are met; trend scores require sufficient data for SMA200. Seasonality is calculated only for ETFs with at least eight years of daily history, and monthly cells require at least eight yearly observations. ETFs without enough history remain visible with missing values, not zeros. The payload also contains the trailing 252 daily closes for charting.
