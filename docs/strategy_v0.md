@@ -1,29 +1,17 @@
-# Strategy Hypothesis v0 — Trend + Pullback
+# Universe Scanner — Research Hypothesis
 
-**Status:** Hypothesis only; not yet tested. Candidate rules for research, not a recommendation to trade.
+## Priority core
+- EUNL.DE — MSCI World developed markets.
+- EMIM.AS — MSCI Emerging Markets IMI.
+- IUSN.DE — MSCI World Small Cap (developed-market small caps).
 
-## Universe
-European-listed UCITS ETFs traded in EUR on Xetra:
-- **SXR8.DE** — iShares Core S&P 500 UCITS ETF, accumulating.
-- **SXRV.DE** — iShares Nasdaq 100 UCITS ETF, accumulating.
+## Regional benchmarks
+SXR8.DE (S&P 500), SXRV.DE (Nasdaq-100), EXSA.DE (STOXX Europe 600), EUN2.DE (EURO STOXX 50), XMK9.DE (Japan), QDV5.DE (India).
 
-These are European-listed ETFs tracking US indices—not European-equity indices. EUR trading does not remove underlying USD exposure.
+## Tactical themes
+SEC0.DE semiconductors; XAIX.DE AI & Big Data; WTI2.DE AI alternate methodology; W1TB.DE cybersecurity; L0CK.DE digital security; CBRS.DE cybersecurity alternative; IROB.DE robotics; 2B76.DE automation/robotics; DFEN.DE defense; NUK.DE uranium/nuclear; IQQH.DE clean energy.
 
-## Timeframe
-Daily OHLCV bars. Signals evaluated only after a bar has closed. Execution assumptions must not use unavailable information.
+## Scanner goal
+This is an opportunity scanner, not a buy-list. Rank candidates using relative strength over multiple horizons, trend (price vs SMA50/SMA200 and slope), momentum, volatility/ATR, drawdown, liquidity/spread proxies, data quality, setup rules, and correlation with current positions/core exposures. Core tickers get a dedicated dashboard section; tactical instruments compete for ranking.
 
-## Candidate trend filter
-- Close above SMA200.
-- SMA50 above SMA200 (optional condition to compare, not assume).
-
-## Candidate pullback condition
-Pullback toward SMA50 or a volatility-adjusted zone, with confirmation rule to be specified and tested.
-
-## Entry
-Not finalized. Define a reproducible trigger and use next-session execution assumptions to avoid look-ahead bias.
-
-## Exit
-Research initial stop based on ATR or recent swing low, profit target/trailing exit, and time-based exit. Compare variants without selecting solely on in-sample performance.
-
-## Validation
-Chronological train/test split, walk-forward evaluation, benchmark against buy-and-hold of the same ETF, realistic costs, trade count, and uncertainty.
+Signals only after daily bars close. Simulated execution should use next-session assumptions and include transaction costs, spreads, slippage and relevant taxes. Validate chronologically and with walk-forward/out-of-sample testing; compare with appropriate buy-and-hold benchmarks. No live trading at this stage.
