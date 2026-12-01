@@ -18,16 +18,20 @@ import pandas as pd
 import yaml
 
 
+SYMBOL_KEYS = {"yahoo_symbol", "yahoo_symbol_candidate"}
+
+
 def configured_symbols(config_path: Path) -> list[str]:
+    """Collect and deduplicate provider symbols from nested YAML config."""
     with config_path.open("r", encoding="utf-8") as handle:
-        config = yaml.safe_load(handle)
+        config = yaml.safe_load(handle) or {}
 
     found: set[str] = set()
 
     def walk(value):
         if isinstance(value, dict):
             for key, child in value.items():
-                if key in {"yahoo_symbol", "yahoo_symbol_candidate"} and isinstance(child, str):
+                if key in SYMBOL_KEYS and isinstance(child, str) and child.strip():
                     found.add(child.strip())
                 else:
                     walk(child)
@@ -40,10 +44,12 @@ def configured_symbols(config_path: Path) -> list[str]:
 
 
 def validate_symbol(symbol: str, period: str = "3mo") -> dict:
+    """Check recent daily history and return a flat report row."""
     import yfinance as yf
 
+    ticker = yf.Ticker(symbol)
     try:
-        hist = yf.Ticker(symbol).history(
+        hist = ticker.history(
             period=period, interval="1d", auto_adjust=True, actions=False
         )
         if hist is None or hist.empty:
@@ -60,11 +66,14 @@ def validate_symbol(symbol: str, period: str = "3mo") -> dict:
             float(volume.dropna().median())
             if volume is not None and not volume.dropna().empty else None
         )
-        info = {}
+
+        currency = ""
         try:
-            info = yf.Ticker(symbol).fast_info
+            fast_info = ticker.fast_info
+            currency = fast_info.get("currency", "") if fast_info else ""
         except Exception:
-            pass
+            # Currency metadata is optional; price history may still be valid.
+            currency = ""
 
         return {
             "symbol": symbol,
@@ -73,7 +82,7 @@ def validate_symbol(symbol: str, period: str = "3mo") -> dict:
             "first_date": str(hist.index.min().date()),
             "last_date": str(hist.index.max().date()),
             "median_volume": median_volume,
-            "currency": info.get("currency", ""),
+            "currency": currency,
             "error": "",
         }
     except Exception as exc:
@@ -92,6 +101,9 @@ def main() -> int:
     args = parser.parse_args()
 
     symbols = configured_symbols(Path(args.config))
+    if not symbols:
+        parser.error(f"No Yahoo symbols found in config: {args.config}")
+
     print(f"Checking {len(symbols)} configured Yahoo symbols ({args.period})...")
     rows = [validate_symbol(symbol, args.period) for symbol in symbols]
     report = pd.DataFrame(rows).sort_values(["status", "symbol"])
