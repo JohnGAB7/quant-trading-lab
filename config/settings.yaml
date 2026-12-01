@@ -1,0 +1,23 @@
+project:
+  name: Trading Lab
+  mode: research
+  base_currency: EUR
+
+account:
+  initial_capital: 1000
+  risk_per_trade_eur: 5
+  max_open_positions: 2
+  leverage: 0
+
+market:
+  instruments:
+    - SPY
+    - QQQ
+  timeframe: 1d
+
+backtest:
+  commission_per_trade: 0.0 # placeholder; research actual broker costs
+  slippage_bps: 5
+  spread_bps: 2
+  start_date: "2015-01-01"
+  end_date: null
