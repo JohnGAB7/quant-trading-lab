@@ -4,17 +4,16 @@ Quantitative research lab for systematic swing trading, ETF scanning, backtestin
 
 > Educational only; no financial advice or return guarantees. Initial phase is simulation-only.
 
-## Target universe: 30 ETFs
+## Universe: 30 ETF candidates — all potentially tradable
+No benchmark or Core instrument is permanently excluded from trading. Core is a reference tier.
 
-- **Core (3):** SPPW MSCI World; EMIM Emerging Markets IMI; IUSN World Small Cap.
-- **Benchmarks (4):** SPYI ACWI IMI; SPYL S&P 500; SXRV Nasdaq-100; EXSA STOXX Europe 600.
-- **Country markets (14):** Japan, China, Taiwan, South Korea, India, UK, Germany, France, Canada, Australia, Switzerland, Brazil, Mexico, South Africa.
-- **Factors (3):** ZPRV US Small Cap Value; ZPRX Europe Small Cap Value; XDEM World Momentum.
-- **Themes (6):** SEC0 semiconductors; XAIX AI & Big Data; LOCK cybersecurity; QDVE US IT; IROB robotics; U3O8 uranium.
+- Core reference (3): SPYI, EMIM, IUSN.
+- Broad benchmarks (4): SPYL, SXRV, EXSA, SPPW.
+- Country markets (14): Japan, China, Taiwan, South Korea, India, UK, Germany, France, Canada, Australia, Switzerland, Brazil, Mexico, South Africa.
+- Factors (3): ZPRV, ZPRX, XDEM.
+- Themes (6): SEC0, XAIX, LOCK, QDVE, IROB, U3O8.
 
-Country ETFs are selected by exposure and candidate ISINs; the IBKR ticker, exchange, trading currency, Yahoo/provider symbol and available history remain subject to validation. See `docs/etf_universe_audit_2026-12-01.md` and `config/settings.yaml`.
-
-The universe is an opportunity scanner, not a buy-list. ETF overlap and correlation must be accounted for before signals are treated as independent.
+Current holdings reported by user: SPYI, EMIM, SEC0 (weights not provided). Country mappings and exact contracts are provisional until validated. See `config/settings.yaml` and `docs/etf_universe_audit_2026-12-01.md`.
 
 ## Setup
 Python 3.11+ recommended.
@@ -28,7 +27,7 @@ pip install -r requirements.txt
 ```
 
 ## Download
-Only download symbols after mapping/venue validation.
+Only download validated symbols.
 ```powershell
 $env:PYTHONPATH = "src"
 python -m trading_lab.cli --tickers <validated-symbols> --start 2015-01-01
@@ -42,11 +41,11 @@ pytest
 ```
 
 ## Workflow
-1. Validate product identity, ISIN, listing, currency, vendor symbol, history and spread/liquidity.
-2. Download and validate daily OHLCV.
-3. Exploratory analysis: returns, volatility, drawdown, correlation, missing observations.
-4. Scanner: relative strength, trend, setup, volatility and liquidity.
-5. Backtest with costs, no look-ahead, out-of-sample and walk-forward checks.
-6. Paper trade before live trading.
+1. Validate identity, ISIN, IBKR contract, venue, currency, provider symbol, history, liquidity and spread.
+2. Download/validate daily OHLCV.
+3. Analyze returns, volatility, drawdown, correlation, missing observations and overlap.
+4. Rank every validated candidate on momentum, trend, setup, volatility, risk and tradability.
+5. Backtest with costs, next-session execution, no look-ahead, out-of-sample and walk-forward.
+6. Paper trade before any live trading.
 
 No leverage, averaging down or revenge trading. Risk rules and capital allocation remain provisional.
