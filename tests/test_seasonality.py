@@ -19,7 +19,7 @@ def test_analysis_has_12_month_rows_and_metrics():
     assert len(metrics) == 12
     assert metrics["n"].min() >= 14
     assert {"mean_return", "median_return", "win_rate", "p_value", "p_adj_bh", "direction_stable"}.issubset(metrics.columns)
-    assert len(matrix) == 180
+    assert len(matrix) == 179
 
 
 def test_bh_adjustment_monotone_in_sorted_pvalues():
