@@ -84,3 +84,12 @@ These are product/listing cross-checks, not confirmation of IBKR contracts or pr
 - **Canada:** iShares MSCI Canada UCITS ETF, ISIN IE00B52SF786; Xetra ticker SXR2 (EUR), provider candidate SXR2.DE. CCAU is not the Xetra ticker; it is a USD LSE listing, while CCAU.AS is the Amsterdam Reuters code.
 
 Sources consulted: SSGA official factsheets/listings for SPYL and SPPW; Deutsche Börse/justETF listing pages for SXRV and EXSA; BlackRock listing table for Canada. These product/listing checks do not prove IBKR contract availability or Yahoo Finance history. Mapping gates remain pending where indicated.
+
+
+## Country listings — UK, India, Australia (2026-12-01)
+
+- **UK:** iShares MSCI UK UCITS ETF Acc, ISIN IE00B539F030; Xetra EUR ticker SXR3; provider candidate SXR3.DE. CSUK is a different listing ticker (LSE GBP / Amsterdam USD).
+- **India:** iShares MSCI India UCITS ETF USD Acc, ISIN IE00BZCQB185; Xetra EUR ticker QDV5; provider candidate QDV5.DE. TER 0.65%, accumulating, physical; fund size shown around EUR 4.4–5.2bn across current listing snapshots (dates differ).
+- **Australia:** iShares MSCI Australia UCITS ETF, ISIN IE00B5377D42; Xetra EUR ticker IBC6; provider candidate IBC6.DE. Prior IMAU mapping was incorrect for Xetra.
+
+Sources: Deutsche Börse and justETF listings. Provider symbol and IBKR contract still require direct confirmation.
