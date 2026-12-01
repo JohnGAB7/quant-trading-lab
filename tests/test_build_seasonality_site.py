@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from scripts import build_seasonality_site as builder
 
@@ -112,3 +113,25 @@ def test_fetch_history_retries_transient_errors(monkeypatch):
 
     assert len(calls) == 3
     assert not result.empty
+
+
+def make_payload(valid_count=builder.MIN_VALID_ETFS):
+    etfs = [{"ticker": f"ETF{i}", "months": [None] * 12} for i in range(30)]
+    audit = [{"ticker": f"ETF{i}", "status": "OK" if i < valid_count else "ERROR"} for i in range(30)]
+    return {"etfs": etfs, "audit": audit}
+
+
+def test_validate_payload_accepts_complete_universe_and_minimum_valid_count():
+    builder.validate_payload(make_payload(), expected_count=30)
+
+
+def test_validate_payload_rejects_insufficient_valid_series():
+    with pytest.raises(RuntimeError, match="only 14 usable series"):
+        builder.validate_payload(make_payload(valid_count=14), expected_count=30)
+
+
+def test_validate_payload_rejects_missing_months():
+    payload = make_payload()
+    payload["etfs"][0]["months"] = [None] * 11
+    with pytest.raises(RuntimeError, match="12 monthly rows"):
+        builder.validate_payload(payload, expected_count=30)
