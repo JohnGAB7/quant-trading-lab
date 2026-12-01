@@ -107,3 +107,8 @@ The Pages pipeline keeps daily OHLCV history in `data/history/<ETF>_daily.csv`. 
 ## ETF Research Dashboard
 
 The public dashboard now includes an ETF scanner, group filters, ranking by trailing returns or a transparent heuristic score, a deep-dive metrics panel, and trailing price charts. Scanner metrics are generated from available daily histories: 1/3/6/12-month returns, SMA20/50/200, trend alignment, 20/63-day annualized volatility, and drawdown from the trailing 252-session high. The composite score is an uncalibrated descriptive heuristic and is not a forecast or signal. Shorter histories are eligible for scanning once 60 observations and freshness requirements are met; trend scores require sufficient data for SMA200. Seasonality is calculated only for ETFs with at least eight years of daily history, and monthly cells require at least eight yearly observations. ETFs without enough history remain visible with missing values, not zeros. The payload also contains the trailing 252 daily closes for charting.
+
+
+## Quantitative theory library
+
+The public website includes an interactive French reference library searchable by topic and category. It covers technical indicators and rolling statistics, returns and descriptive statistics, econometrics/OLS diagnostics, time-series methods (stationarity, ACF/PACF, ADF/KPSS, ARIMA, cointegration, GARCH), machine learning and leakage prevention, portfolio risk, and backtesting/robustness. Each card provides intuition, a formula/definition, application to the lab, limitations and illustrative Python where relevant. These are educational summaries; methodology and formulas should be checked before research use.
