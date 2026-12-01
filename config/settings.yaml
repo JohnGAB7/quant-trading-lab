@@ -19,7 +19,7 @@ market:
     - {ticker: EXSA, name: "iShares STOXX Europe 600", isin: DE0002635307, yahoo_symbol: EXSA.DE, tradable_candidate: true, mapping_verified: false}
     - {ticker: SPPW, name: "SPDR MSCI World", isin: IE00BFY0GT14, yahoo_symbol: SPPW.DE, tradable_candidate: true, mapping_verified: false}
   countries:
-    - {market: Japan, product: "iShares Core MSCI Japan IMI", isin: IE00B4L5YX21, ibkr_symbol_candidate: SJPA, yahoo_symbol_candidate: SJPA.DE, mapping_verified: false}
+    - {market: Japan, product: "iShares Core MSCI Japan IMI", isin: IE00B4L5YX21, ibkr_symbol_candidate: EUNN, yahoo_symbol_candidate: EUNN.DE, mapping_verified: false}
     - {market: China, product: "Franklin FTSE China UCITS ETF", isin: IE00BHZRR147, ibkr_symbol_candidate: FLXC, yahoo_symbol_candidate: FLXC.DE, mapping_verified: false}
     - {market: Taiwan, product: "Franklin FTSE Taiwan", isin: IE000CM02H85, ibkr_symbol_candidate: FLXT, yahoo_symbol_candidate: FLXT.DE, mapping_verified: false}
     - {market: South Korea, product: "Franklin FTSE Korea", isin: IE00BHZRR030, ibkr_symbol_candidate: FLXK, yahoo_symbol_candidate: FLXK.DE, mapping_verified: false}
