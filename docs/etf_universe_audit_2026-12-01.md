@@ -93,3 +93,12 @@ Sources consulted: SSGA official factsheets/listings for SPYL and SPPW; Deutsche
 - **Australia:** iShares MSCI Australia UCITS ETF, ISIN IE00B5377D42; Xetra EUR ticker IBC6; provider candidate IBC6.DE. Prior IMAU mapping was incorrect for Xetra.
 
 Sources: Deutsche Börse and justETF listings. Provider symbol and IBKR contract still require direct confirmation.
+
+
+## Country listings — Japan, Brazil, Mexico (2026-12-01)
+
+- **Japan:** iShares Core MSCI Japan IMI, ISIN IE00B4L5YX21. Xetra EUR ticker **EUNN** (not SJPA); provider candidate EUNN.DE. Other venues use different tickers, including SJPA at Milan.
+- **Brazil:** Franklin FTSE Brazil, ISIN IE00BHZRQY00; Xetra EUR ticker FLXB; provider candidate FLXB.DE. Official Franklin listing information corroborates.
+- **Mexico:** Xtrackers MSCI Mexico UCITS ETF 1C, ISIN LU0476289466; Xetra EUR ticker D5BI; provider candidate D5BI.DE. TER 0.65%, accumulating, physical; fund size approximately EUR 310m in current justETF snapshot.
+
+Sources: justETF and official Franklin factsheet/listing data. Exact IBKR contract, provider history, and spread/liquidity remain to be tested.
