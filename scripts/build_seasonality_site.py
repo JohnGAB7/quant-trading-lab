@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -18,6 +19,9 @@ from trading_lab.seasonality import analyze_seasonality  # noqa: E402
 HISTORY_DIR = ROOT / "data" / "history"
 SITE_DATA_DIR = ROOT / "site" / "data"
 PRICE_COLUMNS = ["Date", "Open", "High", "Low", "Close", "Volume"]
+MAX_STALE_DAYS = 14
+MIN_VALID_ETFS = 15
+DOWNLOAD_ATTEMPTS = 3
 
 
 def configured() -> list[dict]:
@@ -75,17 +79,33 @@ def load_existing(path: Path) -> pd.DataFrame:
         raise RuntimeError(f"Existing history file cannot be read; refusing to overwrite: {exc}") from exc
 
 
+def fetch_history(symbol: str, **kwargs) -> pd.DataFrame:
+    """Retry transient provider errors and empty responses before giving up."""
+    last_error = None
+    for attempt in range(DOWNLOAD_ATTEMPTS):
+        try:
+            frame = yf.Ticker(symbol).history(**kwargs)
+            if frame is not None and not frame.empty:
+                return frame
+            last_error = RuntimeError("Provider returned an empty response")
+        except Exception as exc:
+            last_error = exc
+        if attempt < DOWNLOAD_ATTEMPTS - 1:
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"History fetch failed after {DOWNLOAD_ATTEMPTS} attempts: {last_error}")
+
+
 def update_history(item: dict) -> tuple[pd.DataFrame, str]:
     path = history_path(item["ticker"])
     existing = load_existing(path)
     if existing.empty:
-        fetched = yf.Ticker(item["symbol"]).history(period="max", interval="1d", auto_adjust=True, actions=False)
+        fetched = fetch_history(item["symbol"], period="max", interval="1d", auto_adjust=True, actions=False)
         mode = "initial_full_history"
     else:
         last_date = pd.to_datetime(existing["Date"]).max()
         # Overlap by 10 calendar days to revise recent provider values and avoid gaps.
         start = (last_date - timedelta(days=10)).strftime("%Y-%m-%d")
-        fetched = yf.Ticker(item["symbol"]).history(start=start, interval="1d", auto_adjust=True, actions=False)
+        fetched = fetch_history(item["symbol"], start=start, interval="1d", auto_adjust=True, actions=False)
         mode = "incremental"
     incoming = normalize_history(fetched)
     if incoming.empty:
@@ -137,18 +157,30 @@ def main():
             row["valid_close_rows"] = len(s)
             row["start"] = str(s.index.min().date()) if len(s) else None
             row["end"] = str(s.index.max().date()) if len(s) else None
-            if len(s) < 24:
+            if len(s) < 252:
                 row["status"] = "SHORT_HISTORY"
-                row["notes"] = "Less than 24 valid daily observations"
+                row["notes"] = "Less than approximately one trading year of valid daily observations"
             else:
-                row["status"] = "OK"
-                series[item["ticker"]] = s
+                age_days = (datetime.now(timezone.utc).date() - s.index.max().date()).days
+                if age_days > MAX_STALE_DAYS:
+                    row["status"] = "STALE_DATA"
+                    row["notes"] = f"Latest observation is {age_days} calendar days old"
+                else:
+                    row["status"] = "OK"
+                    series[item["ticker"]] = s
             print(f'{item["ticker"]} {item["symbol"]} {row["status"]} {row["rows"]} ({mode})')
         except Exception as exc:
             row["status"] = "ERROR"
             row["notes"] = str(exc)[:300]
             print(f'{item["ticker"]} {item["symbol"]} ERROR: {row["notes"]}')
         audit.append(row)
+
+    valid_count = len(series)
+    if valid_count < MIN_VALID_ETFS:
+        raise RuntimeError(
+            f"Dataset quality gate failed: only {valid_count}/{len(records)} ETFs have "
+            f"usable, fresh histories; minimum is {MIN_VALID_ETFS}. No deployment should proceed."
+        )
 
     metrics, year_month = analyze_seasonality(series, min_obs=8)
     by_ticker = {}
@@ -181,7 +213,7 @@ def main():
     pd.DataFrame(audit).to_csv(SITE_DATA_DIR / "audit.csv", index=False)
     metrics.to_csv(SITE_DATA_DIR / "monthly_metrics.csv", index=False)
     year_month.to_csv(SITE_DATA_DIR / "year_month_returns.csv", index=False)
-    print(f"Dataset generated. Valid series: {len(series)} / {len(records)}")
+    print(f"Dataset generated. Valid and fresh series: {len(series)} / {len(records)}")
 
 
 if __name__ == "__main__":
