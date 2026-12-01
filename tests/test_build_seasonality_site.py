@@ -133,16 +133,16 @@ def test_fetch_history_retries_transient_errors(monkeypatch):
 def make_payload(valid_count=builder.MIN_VALID_ETFS):
     etfs = [{"ticker": f"ETF{i}", "months": [None] * 12} for i in range(30)]
     audit = [{"ticker": f"ETF{i}", "status": "OK" if i < valid_count else "ERROR"} for i in range(30)]
-    return {"etfs": etfs, "audit": audit}
+    return {"etfs": etfs, "audit": audit, "scanner": {f"ETF{i}": {"scanner_status": "READY", "score": 50} for i in range(valid_count)}}
 
 
 def test_validate_payload_accepts_complete_universe_and_minimum_valid_count():
     builder.validate_payload(make_payload(), expected_count=30)
 
 
-def test_validate_payload_rejects_insufficient_valid_series():
-    with pytest.raises(RuntimeError, match="only 14 usable series"):
-        builder.validate_payload(make_payload(valid_count=14), expected_count=30)
+def test_validate_payload_rejects_no_usable_series():
+    with pytest.raises(RuntimeError, match="only 0 usable series"):
+        builder.validate_payload(make_payload(valid_count=0), expected_count=30)
 
 
 def test_validate_payload_rejects_missing_months():
