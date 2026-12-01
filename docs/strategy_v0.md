@@ -1,33 +1,29 @@
 # Strategy Hypothesis v0 — Trend + Pullback
 
-**Status:** Hypothesis only; not yet tested. These are candidate rules for research, not a recommendation to trade.
+**Status:** Hypothesis only; not yet tested. Candidate rules for research, not a recommendation to trade.
 
 ## Universe
-Initially study liquid US index ETFs. Candidates: SPY and QQQ. Final universe selection should consider the user's access, product structure, currency, fees, and tax treatment.
+European-listed UCITS ETFs traded in EUR on Xetra:
+- **SXR8.DE** — iShares Core S&P 500 UCITS ETF, accumulating.
+- **SXRV.DE** — iShares Nasdaq 100 UCITS ETF, accumulating.
+
+These are European-listed ETFs tracking US indices—not European-equity indices. EUR trading does not remove underlying USD exposure.
 
 ## Timeframe
-Daily OHLCV bars. Signals are evaluated only after a bar has closed. Execution assumptions must not use information unavailable at the decision time.
+Daily OHLCV bars. Signals evaluated only after a bar has closed. Execution assumptions must not use unavailable information.
 
 ## Candidate trend filter
-- Close above the 200-day simple moving average (SMA200).
+- Close above SMA200.
 - SMA50 above SMA200 (optional condition to compare, not assume).
 
 ## Candidate pullback condition
-A pullback toward the SMA50 or a volatility-adjusted zone, with a confirmation rule to be specified and tested.
+Pullback toward SMA50 or a volatility-adjusted zone, with confirmation rule to be specified and tested.
 
 ## Entry
-No entry rule is finalized yet. We will define a reproducible trigger and use next-session execution assumptions to avoid look-ahead bias.
+Not finalized. Define a reproducible trigger and use next-session execution assumptions to avoid look-ahead bias.
 
 ## Exit
-To research:
-- Initial stop based on ATR or recent swing low.
-- Profit target or trailing exit.
-- Time-based exit.
-We will compare variants without selecting solely on in-sample performance.
+Research initial stop based on ATR or recent swing low, profit target/trailing exit, and time-based exit. Compare variants without selecting solely on in-sample performance.
 
 ## Validation
-- Chronological train/test split.
-- Walk-forward or rolling evaluation.
-- Benchmark against buy-and-hold.
-- Include fees, spread, slippage and realistic order execution.
-- Report trade count and confidence/uncertainty; avoid conclusions from small samples.
+Chronological train/test split, walk-forward evaluation, benchmark against buy-and-hold of the same ETF, realistic costs, trade count, and uncertainty.
