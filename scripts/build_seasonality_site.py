@@ -22,6 +22,7 @@ PRICE_COLUMNS = ["Date", "Open", "High", "Low", "Close", "Volume"]
 MAX_STALE_DAYS = 14
 MIN_VALID_ETFS = 15
 DOWNLOAD_ATTEMPTS = 3
+FULL_REFRESH_DAYS = 90
 
 
 def configured() -> list[dict]:
@@ -51,6 +52,21 @@ def configured() -> list[dict]:
 def history_path(ticker: str) -> Path:
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", ticker)
     return HISTORY_DIR / f"{safe}_daily.csv"
+
+
+def metadata_path(ticker: str) -> Path:
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", ticker)
+    return HISTORY_DIR / f"{safe}_metadata.json"
+
+
+def load_metadata(ticker: str) -> dict:
+    path = metadata_path(ticker)
+    if not path.exists():
+        raise RuntimeError(f"History cache metadata missing for {ticker}; cannot verify provider-symbol identity")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise RuntimeError(f"History cache metadata is unreadable for {ticker}: {exc}") from exc
 
 
 def normalize_history(frame: pd.DataFrame) -> pd.DataFrame:
@@ -100,15 +116,30 @@ def fetch_history(symbol: str, **kwargs) -> pd.DataFrame:
 def update_history(item: dict) -> tuple[pd.DataFrame, str]:
     path = history_path(item["ticker"])
     existing = load_existing(path)
+    metadata = None
     if existing.empty:
         fetched = fetch_history(item["symbol"], period="max", interval="1d", auto_adjust=True, actions=False)
         mode = "initial_full_history"
+        full_refresh = True
     else:
-        last_date = pd.to_datetime(existing["Date"]).max()
-        # Overlap by 10 calendar days to revise recent provider values and avoid gaps.
-        start = (last_date - timedelta(days=10)).strftime("%Y-%m-%d")
-        fetched = fetch_history(item["symbol"], start=start, interval="1d", auto_adjust=True, actions=False)
-        mode = "incremental"
+        metadata = load_metadata(item["ticker"])
+        cached_symbol = metadata.get("provider_symbol")
+        if cached_symbol != item["symbol"]:
+            raise RuntimeError(
+                f"Cache identity mismatch: cached provider symbol {cached_symbol!r}, configured {item['symbol']!r}. "
+                "Delete/rebuild this ticker's cache only after confirming the mapping."
+            )
+        last_full = pd.to_datetime(metadata.get("last_full_refresh"), utc=True, errors="coerce")
+        full_refresh = pd.isna(last_full) or (datetime.now(timezone.utc) - last_full.to_pydatetime()).days >= FULL_REFRESH_DAYS
+        if full_refresh:
+            fetched = fetch_history(item["symbol"], period="max", interval="1d", auto_adjust=True, actions=False)
+            mode = "periodic_full_refresh"
+        else:
+            last_date = pd.to_datetime(existing["Date"]).max()
+            # Overlap by 10 calendar days to revise recent provider values and avoid gaps.
+            start = (last_date - timedelta(days=10)).strftime("%Y-%m-%d")
+            fetched = fetch_history(item["symbol"], start=start, interval="1d", auto_adjust=True, actions=False)
+            mode = "incremental"
     incoming = normalize_history(fetched)
     if incoming.empty:
         if existing.empty:
@@ -120,7 +151,20 @@ def update_history(item: dict) -> tuple[pd.DataFrame, str]:
     if combined.empty or combined["Close"].isna().any():
         raise RuntimeError("Merged history failed validation")
     path.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_csv(path, index=False)
+    csv_tmp = path.with_suffix(".csv.tmp")
+    combined.to_csv(csv_tmp, index=False)
+    csv_tmp.replace(path)
+    now = datetime.now(timezone.utc).isoformat()
+    meta_out = {
+        "ticker": item["ticker"],
+        "provider_symbol": item["symbol"],
+        "last_full_refresh": now if full_refresh else metadata.get("last_full_refresh"),
+        "last_updated": now,
+    }
+    meta_path = metadata_path(item["ticker"])
+    meta_tmp = meta_path.with_suffix(".json.tmp")
+    meta_tmp.write_text(json.dumps(meta_out, indent=2), encoding="utf-8")
+    meta_tmp.replace(meta_path)
     return combined, mode
 
 
