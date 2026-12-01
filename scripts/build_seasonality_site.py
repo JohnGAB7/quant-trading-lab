@@ -268,11 +268,12 @@ def main():
     metrics, year_month = analyze_seasonality(seasonal_series, min_obs=8) if seasonal_series else (pd.DataFrame(), pd.DataFrame())
     scanner = calculate_scanner_metrics(series)
     by_ticker = {}
-    for ticker, group in metrics.groupby("ticker") if not metrics.empty else []:
-        by_ticker[ticker] = [
-            {k: json_value(v) for k, v in r.items() if k not in ["ticker", "month_name"]}
-            for _, r in group.sort_values("month").iterrows()
-        ]
+    if not metrics.empty:
+        for ticker, group in metrics.groupby("ticker"):
+            by_ticker[ticker] = [
+                {k: json_value(v) for k, v in r.items() if k not in ["ticker", "month_name"]}
+                for _, r in group.sort_values("month").iterrows()
+            ]
 
     audit_map = {r["ticker"]: r for r in audit}
     etfs = []
