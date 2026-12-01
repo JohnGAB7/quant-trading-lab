@@ -21,8 +21,19 @@ def configured():
             ticker=row.get("ticker") or row.get("market")
             symbol=row.get("yahoo_symbol") or row.get("yahoo_symbol_candidate")
             if ticker and symbol:
-                out.append({"ticker":ticker,"name":row.get("name") or row.get("product") or ticker,"","group":group,"symbol":symbol,"isin":row.get("isin","")})
+                out.append({"ticker":ticker,"name":row.get("name") or row.get("product") or ticker,"group":group,"symbol":symbol,"isin":row.get("isin","")})
     return out
+
+def json_value(value):
+    if pd.isna(value):
+        return None
+    if isinstance(value, bool):
+        return value
+    if hasattr(value, "item"):
+        value=value.item()
+    if isinstance(value, (int, float)):
+        return float(value)
+    return str(value)
 
 def main():
     site=ROOT/"site"; data=site/"data"; raw=ROOT/"data/raw"
@@ -59,7 +70,7 @@ def main():
     for ticker,grp in metrics.groupby("ticker"):
         byticker[ticker]=[]
         for _,r in grp.sort_values("month").iterrows():
-            byticker[ticker].append({k:(None if pd.isna(v) else (bool(v) if isinstance(v,(bool,)) else float(v) if isinstance(v,(int,float)) or hasattr(v,"item") else str(v))) for k,v in r.items() if k not in ["ticker","month_name"]})
+            byticker[ticker].append({k:json_value(v) for k,v in r.items() if k not in ["ticker","month_name"]})
     etfs=[]
     auditmap={x["ticker"]:x for x in audit}
     for item in records:
