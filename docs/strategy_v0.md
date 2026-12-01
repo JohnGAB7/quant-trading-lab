@@ -1,20 +1,29 @@
 # ETF Scanner Universe & Research Strategy
 
-## Priority core
-- SPPW: SPDR MSCI World (developed markets)
-- EMIM: iShares Core MSCI Emerging Markets IMI
-- IUSN: iShares MSCI World Small Cap
+## Target universe: 30 instruments
+This is an opportunity-scanning universe, not a simultaneous buy list.
 
-## Benchmarks / regional rotation
-SPYI (ACWI IMI), SPYL (S&P 500), SXRV (Nasdaq-100), EUN2 (Euro Stoxx 50), EXSA (STOXX Europe 600), XNKY (Japan, ticker mapping pending), IIND (India, ticker mapping pending).
+### Core (3)
+- SPPW — MSCI World developed markets
+- EMIM — Emerging Markets IMI
+- IUSN — developed-world small caps
 
-## Factor exposures
-ZPRV (US small-cap value), ZPRX (Europe small-cap value), XDEM (World Momentum, ticker mapping pending).
+### Global/regional benchmarks (4)
+- SPYI — ACWI IMI global benchmark
+- SPYL — S&P 500
+- SXRV — Nasdaq-100
+- EXSA — STOXX Europe 600
 
-## Tactical themes
-SEC0 semiconductors; XAIX AI & Big Data; LOCK digital security/cybersecurity; QDVE US information technology; IROB robotics (mapping pending); U3O8 uranium miners; ZPRR Russell 2000 US small caps.
+### Country markets (14)
+Japan, China, Taiwan, South Korea, India, United Kingdom, Germany, France, Canada, Australia, Switzerland, Brazil, Mexico, South Africa. Candidate ISINs and ticker mappings are recorded in config/settings.yaml and the ETF audit. Listing, ISIN, venue, currency and data-provider symbol must be verified before use.
+
+### Factors (3)
+ZPRV — US Small Cap Value; ZPRX — Europe Small Cap Value; XDEM — World Momentum.
+
+### Themes (6)
+SEC0 — Semiconductors; XAIX — AI & Big Data; LOCK — Cybersecurity; QDVE — US Information Technology; IROB — Robotics; U3O8 — Uranium miners.
 
 ## Scanner design
-This is an opportunity scanner, not a buy-list. Highlight the three core ETFs separately. Rank tactical candidates on relative strength across multiple horizons, momentum, trend (price vs SMA50/SMA200 and slope), volatility/ATR, drawdown, liquidity/spread proxy, data quality and setup. Consider correlation, constituent overlap, and concentration before suggesting simultaneous exposure.
+Rank candidates using multi-horizon relative strength, momentum, trend (price vs SMA50/SMA200 and slope), volatility/ATR, drawdown, liquidity/spread proxy, data quality and setup. Separate core market context from tactical opportunities.
 
-Signals only after the daily bar closes. Simulated execution uses next-session assumptions and includes spread, commissions, slippage, and relevant taxes. Avoid look-ahead bias. Validate chronologically and with walk-forward/out-of-sample testing. Compare with suitable benchmarks. Paper trading before live trading.
+Calculate pairwise correlation, index/sector/constituent overlap and concentration to avoid treating highly correlated ETFs as independent signals. Signals only after daily bar close; simulated execution on next-session assumptions with spread, commissions, slippage and applicable taxes. Avoid look-ahead bias. Validate chronologically and with walk-forward/out-of-sample testing. Compare with suitable benchmarks. Paper trade before live trading.
