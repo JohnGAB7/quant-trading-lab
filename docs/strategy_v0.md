@@ -1,17 +1,20 @@
-# Universe Scanner — Research Hypothesis
+# ETF Scanner Universe & Research Strategy
 
 ## Priority core
-- EUNL.DE — MSCI World developed markets.
-- EMIM.AS — MSCI Emerging Markets IMI.
-- IUSN.DE — MSCI World Small Cap (developed-market small caps).
+- SPPW: SPDR MSCI World (developed markets)
+- EMIM: iShares Core MSCI Emerging Markets IMI
+- IUSN: iShares MSCI World Small Cap
 
-## Regional benchmarks
-SXR8.DE (S&P 500), SXRV.DE (Nasdaq-100), EXSA.DE (STOXX Europe 600), SPYI.DE (MSCI ACWI IMI global benchmark), XMK9.DE (Japan), QDV5.DE (India).
+## Benchmarks / regional rotation
+SPYI (ACWI IMI), SPYL (S&P 500), SXRV (Nasdaq-100), EUN2 (Euro Stoxx 50), EXSA (STOXX Europe 600), XNKY (Japan, ticker mapping pending), IIND (India, ticker mapping pending).
+
+## Factor exposures
+ZPRV (US small-cap value), ZPRX (Europe small-cap value), XDEM (World Momentum, ticker mapping pending).
 
 ## Tactical themes
-SEC0.DE semiconductors; XAIX.DE AI & Big Data; WTI2.DE AI alternate methodology; W1TB.DE cybersecurity; L0CK.DE digital security; CBRS.DE cybersecurity alternative; IROB.DE robotics; 2B76.DE automation/robotics; DFEN.DE defense; U3O8.DE uranium miners; IQQH.DE clean energy.
+SEC0 semiconductors; XAIX AI & Big Data; LOCK digital security/cybersecurity; QDVE US information technology; IROB robotics (mapping pending); U3O8 uranium miners; ZPRR Russell 2000 US small caps.
 
-## Scanner goal
-This is an opportunity scanner, not a buy-list. Rank candidates using relative strength over multiple horizons, trend (price vs SMA50/SMA200 and slope), momentum, volatility/ATR, drawdown, liquidity/spread proxies, data quality, setup rules, and correlation with current positions/core exposures. Core tickers get a dedicated dashboard section; tactical instruments compete for ranking.
+## Scanner design
+This is an opportunity scanner, not a buy-list. Highlight the three core ETFs separately. Rank tactical candidates on relative strength across multiple horizons, momentum, trend (price vs SMA50/SMA200 and slope), volatility/ATR, drawdown, liquidity/spread proxy, data quality and setup. Consider correlation, constituent overlap, and concentration before suggesting simultaneous exposure.
 
-Signals only after daily bars close. Simulated execution should use next-session assumptions and include transaction costs, spreads, slippage and relevant taxes. Validate chronologically and with walk-forward/out-of-sample testing; compare with appropriate buy-and-hold benchmarks. No live trading at this stage.
+Signals only after the daily bar closes. Simulated execution uses next-session assumptions and includes spread, commissions, slippage, and relevant taxes. Avoid look-ahead bias. Validate chronologically and with walk-forward/out-of-sample testing. Compare with suitable benchmarks. Paper trading before live trading.
