@@ -112,3 +112,18 @@ Sources: justETF and official Franklin factsheet/listing data. Exact IBKR contra
 - **Germany:** iShares Core DAX UCITS ETF (DE), ISIN DE0005933931, Xetra EUR ticker EXS1 confirmed.
 
 Sources: Franklin Templeton product pages/factsheets and justETF listing profiles; Deutsche Börse and justETF for EXS1; justETF for South Africa. These validate product/listing identity and provider symbol, not IBKR contract availability or actual historical data quality.
+
+
+## Validation — factors and thematic listings (2026-12-01)
+
+- **ZPRV:** SPDR MSCI USA Small Cap Value Weighted, ISIN IE00BSPLC413; Xetra EUR ticker ZPRV; Reuters RIC ZPRV.DE. TER 0.30%, accumulating, optimised physical replication.
+- **ZPRX:** SPDR MSCI Europe Small Cap Value Weighted, ISIN IE00BSPLC298; Xetra EUR ticker ZPRX; Reuters RIC ZPRX.DE. TER 0.30%, accumulating, optimised physical replication.
+- **XDEM:** Xtrackers MSCI World Momentum UCITS ETF 1C, ISIN IE00BL25JP72; Xetra EUR ticker XDEM; Reuters RIC XDEM.DE. TER 0.25%, accumulating.
+- **XAIX:** Xtrackers Artificial Intelligence & Big Data UCITS ETF 1C, ISIN IE00BGV5VN51; Xetra EUR ticker XAIX; Reuters RIC XAIX.DE. Factsheet shows 0.35% fee, physical replication, accumulating.
+- **LOCK:** iShares Digital Security UCITS ETF USD Acc, ISIN IE00BG0J4C88; Xetra ticker **L0CK** (zero), Reuters RIC L0CK.DE. TER 0.40%, accumulating.
+- **QDVE:** iShares S&P 500 Information Technology Sector UCITS ETF USD Acc, ISIN IE00B3WJKG14; Xetra EUR ticker QDVE; Reuters RIC QDVE.DE.
+- **IROB:** L&G ROBO Global Robotics and Automation UCITS ETF, ISIN IE00BMW3QX54; Xetra EUR ticker IROB; Reuters RIC IROB.DE. (Ticker ROBO is used on other exchanges; avoid venue confusion.)
+- **U3O8:** HANetf Sprott Uranium Miners UCITS ETF Acc, ISIN IE0005YK6564; Xetra EUR ticker U3O8; Reuters RIC U3O8.DE. TER 0.85%, accumulating, physical; fund size approx EUR 324m in snapshot.
+- **SEC0:** iShares MSCI Global Semiconductors UCITS ETF USD Acc, ISIN IE000I8KRLL9; Xetra EUR ticker SEC0; Reuters RIC SEC0.DE confirmed.
+
+Sources: State Street official product/listing information; Xtrackers factsheet and justETF listings; iShares and justETF; HANetf/justETF. Product/listing identity is cross-checked, but provider data availability, IBKR contract, history completeness, and executable liquidity are still separate validation gates.
