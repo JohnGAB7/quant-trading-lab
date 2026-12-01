@@ -20,6 +20,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Check dashboard JavaScript syntax
         run: node --check site/assets/app.js
+      - name: Check theory library JavaScript syntax
+        run: node --check site/assets/theory.js
       - name: Run test suite
         env:
           PYTHONPATH: src:.
