@@ -102,3 +102,13 @@ Sources: Deutsche Börse and justETF listings. Provider symbol and IBKR contract
 - **Mexico:** Xtrackers MSCI Mexico UCITS ETF 1C, ISIN LU0476289466; Xetra EUR ticker D5BI; provider candidate D5BI.DE. TER 0.65%, accumulating, physical; fund size approximately EUR 310m in current justETF snapshot.
 
 Sources: justETF and official Franklin factsheet/listing data. Exact IBKR contract, provider history, and spread/liquidity remain to be tested.
+
+
+## Validation — Taiwan, Korea, South Africa, Germany (2026-12-01)
+
+- **Taiwan:** Franklin FTSE Taiwan UCITS ETF, ISIN IE000CM02H85. Xetra EUR ticker FLXT; Reuters RIC FLXT.DE. TER 0.19%, accumulating, physical; fund size approx EUR 1.1–1.2bn across current snapshots. Mapping candidate FLXT.DE confirmed at product/listing level.
+- **South Korea:** Franklin FTSE Korea UCITS ETF, ISIN IE00BHZRR030. Xetra EUR ticker FLXK; Reuters RIC FLXK.DE. TER 0.09%, accumulating, physical; fund size around EUR 4.1bn (justETF snapshot). Mapping candidate FLXK.DE confirmed.
+- **South Africa:** iShares MSCI South Africa UCITS ETF, ISIN IE00B52XQP83. Xetra EUR ticker **IBC4**, Reuters RIC IBC4.DE. Previous candidate ISFA was incorrect for Xetra; config corrected to IBC4.DE.
+- **Germany:** iShares Core DAX UCITS ETF (DE), ISIN DE0005933931, Xetra EUR ticker EXS1 confirmed.
+
+Sources: Franklin Templeton product pages/factsheets and justETF listing profiles; Deutsche Börse and justETF for EXS1; justETF for South Africa. These validate product/listing identity and provider symbol, not IBKR contract availability or actual historical data quality.
