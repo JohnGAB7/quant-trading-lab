@@ -1,0 +1,41 @@
+name: ETF Yahoo Symbol Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      period:
+        description: Yahoo Finance history window
+        required: true
+        default: 3mo
+        type: choice
+        options:
+          - 3mo
+          - 6mo
+          - 1y
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install audit dependencies
+        run: pip install pandas PyYAML yfinance
+      - name: Validate configured Yahoo symbols
+        run: python scripts/validate_symbols.py --period "${{ inputs.period }}"
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yahoo-symbol-audit
+          path: data/reports/yahoo_symbol_audit.csv
+          if-no-files-found: warn
+          retention-days: 14
