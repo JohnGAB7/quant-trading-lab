@@ -110,7 +110,7 @@ def fetch_history(symbol: str, **kwargs) -> pd.DataFrame:
             time.sleep(2 ** attempt)
     if isinstance(last_error, RuntimeError) and str(last_error) == "Provider returned an empty response":
         return pd.DataFrame()
-    raise RuntimeError(f"History fetch failed after {DOWNLOAD_ATTEMPTS} attempts: {last_error}
+    raise RuntimeError(f"History fetch failed after {DOWNLOAD_ATTEMPTS} attempts: {last_error}")
 
 
 def update_history(item: dict) -> tuple[pd.DataFrame, str]:
