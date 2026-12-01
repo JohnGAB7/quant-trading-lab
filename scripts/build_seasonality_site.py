@@ -290,6 +290,7 @@ def main():
         "history_end": max(ends, default=None),
         "etfs": etfs,
         "scanner": scanner,
+        "price_history": {ticker: [{"date": str(idx.date()), "close": float(value)} for idx, value in s.tail(252).items()] for ticker, s in series.items()},
         "audit": audit,
     }
     validate_payload(payload, expected_count=len(records))
