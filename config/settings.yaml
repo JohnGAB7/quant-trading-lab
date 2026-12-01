@@ -8,34 +8,46 @@ account:
   max_open_positions: 2
   leverage: 0
 market:
-  # IBKR watchlist instruments; validate exact listing, exchange, currency, and vendor symbol before data download.
+  universe_size_target: 30
   core:
-    - SPPW # SPDR MSCI World
-    - EMIM # iShares Core MSCI Emerging Markets IMI
-    - IUSN # iShares MSCI World Small Cap
+    - {ticker: SPPW, name: "SPDR MSCI World", priority: 1}
+    - {ticker: EMIM, name: "iShares Core MSCI Emerging Markets IMI", priority: 1}
+    - {ticker: IUSN, name: "iShares MSCI World Small Cap", priority: 1}
   benchmarks:
-    - SPYI # SPDR MSCI ACWI IMI
-    - SPYL # SPDR S&P 500
-    - SXRV # iShares Nasdaq-100
-    - EUN2 # EURO STOXX 50
-    - EXSA # STOXX Europe 600
-    - XNKY # Japan - validate mapping
-    - IIND # India - validate mapping
+    - {ticker: SPYI, name: "SPDR MSCI ACWI IMI"}
+    - {ticker: SPYL, name: "SPDR S&P 500"}
+    - {ticker: SXRV, name: "iShares Nasdaq-100"}
+    - {ticker: EXSA, name: "STOXX Europe 600"}
+  countries:
+    - {market: Japan, candidate_isin: IE00B4L5YX21, candidate: "iShares Core MSCI Japan IMI", ticker_to_confirm: SJPA}
+    - {market: China, candidate_isin: IE00BJ5JPG56, candidate: "iShares MSCI China", ticker_to_confirm: ICHN}
+    - {market: Taiwan, candidate_isin: IE000CM02H85, candidate: "Franklin FTSE Taiwan", ticker_to_confirm: FLXT}
+    - {market: South Korea, candidate_isin: IE00BHZRR030, candidate: "Franklin FTSE Korea", ticker_to_confirm: FLXK}
+    - {market: India, candidate_isin: IE000DVPTMD5, candidate: "Amundi MSCI India IMI", ticker_to_confirm: F50C}
+    - {market: United Kingdom, candidate_isin: null, candidate: "UK broad-market UCITS ETF", ticker_to_confirm: null}
+    - {market: Germany, candidate_isin: null, candidate: "Germany broad-market UCITS ETF", ticker_to_confirm: null}
+    - {market: France, candidate_isin: null, candidate: "France broad-market UCITS ETF", ticker_to_confirm: null}
+    - {market: Canada, candidate_isin: IE00B52SF786, candidate: "iShares MSCI Canada", ticker_to_confirm: CCAU}
+    - {market: Australia, candidate_isin: IE00B5377D42, candidate: "iShares MSCI Australia", ticker_to_confirm: symbol_to_confirm}
+    - {market: Switzerland, candidate_isin: null, candidate: "Swiss broad-market UCITS ETF", ticker_to_confirm: null}
+    - {market: Brazil, candidate_isin: IE00BHZRQY00, candidate: "Franklin FTSE Brazil", ticker_to_confirm: FLXB}
+    - {market: Mexico, candidate_isin: IE00B5WHFQ43, candidate: "iShares MSCI Mexico Capped", ticker_to_confirm: CSMXCP}
+    - {market: South Africa, candidate_isin: IE00B52XQP83, candidate: "iShares MSCI South Africa", ticker_to_confirm: symbol_to_confirm}
   factors:
-    - ZPRV # SPDR US Small Cap Value
-    - ZPRX # SPDR Europe Small Cap Value
-    - XDEM # World Momentum - validate mapping
-  thematic:
-    - SEC0 # Semiconductors
-    - XAIX # AI & Big Data
-    - LOCK # Digital Security / cybersecurity
-    - QDVE # US information technology
-    - IROB # Robotics - validate mapping
-    - U3O8 # Uranium miners
-    - ZPRR # Russell 2000 US small caps
+    - {ticker: ZPRV, name: "SPDR US Small Cap Value"}
+    - {ticker: ZPRX, name: "SPDR Europe Small Cap Value"}
+    - {ticker: XDEM, name: "World Momentum"}
+  themes:
+    - {ticker: SEC0, name: "Semiconductors"}
+    - {ticker: XAIX, name: "AI & Big Data"}
+    - {ticker: LOCK, name: "Cybersecurity / Digital Security"}
+    - {ticker: QDVE, name: "US Information Technology"}
+    - {ticker: IROB, name: "Robotics & Automation"}
+    - {ticker: U3O8, name: "Uranium Miners"}
   timeframe: 1d
   exchange_preference: European listings / EUR when available
   trading_currency_preference: EUR
+  validation_required_before_download: true
 backtest:
   commission_per_trade: 0.0 # placeholder; research actual broker costs
   slippage_bps: 5
