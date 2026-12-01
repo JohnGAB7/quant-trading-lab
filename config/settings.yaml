@@ -2,24 +2,40 @@ project:
   name: Quant Trading Lab
   mode: research
   base_currency: EUR
-
 account:
   initial_capital: 1000
   risk_per_trade_eur: 5
   max_open_positions: 2
   leverage: 0
-
 market:
-  # European-listed UCITS ETFs traded in EUR on Xetra
-  instruments:
-    - SXR8.DE  # iShares Core S&P 500 UCITS ETF
-    - SXRV.DE  # iShares Nasdaq 100 UCITS ETF
+  core:
+    - EUNL.DE # MSCI World developed
+    - EMIM.AS # Emerging Markets IMI
+    - IUSN.DE # Developed small caps
+  benchmarks:
+    - SXR8.DE
+    - SXRV.DE
+    - EXSA.DE
+    - EUN2.DE
+    - XMK9.DE
+    - QDV5.DE
+  thematic:
+    - SEC0.DE
+    - XAIX.DE
+    - WTI2.DE
+    - W1TB.DE
+    - L0CK.DE
+    - CBRS.DE
+    - IROB.DE
+    - 2B76.DE
+    - DFEN.DE
+    - NUK.DE
+    - IQQH.DE
   timeframe: 1d
-  exchange: XETRA
-  trading_currency: EUR
-
+  exchange_preference: XETRA
+  trading_currency_preference: EUR
 backtest:
-  commission_per_trade: 0.0 # placeholder; research actual broker costs
+  commission_per_trade: 0.0 # placeholder
   slippage_bps: 5
   spread_bps: 2
   start_date: "2015-01-01"
