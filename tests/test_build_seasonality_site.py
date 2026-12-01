@@ -1,0 +1,91 @@
+from pathlib import Path
+
+import pandas as pd
+
+from scripts import build_seasonality_site as builder
+
+
+class FakeTicker:
+    def __init__(self, symbol, responses, calls):
+        self.symbol = symbol
+        self.responses = responses
+        self.calls = calls
+
+    def history(self, **kwargs):
+        self.calls.append((self.symbol, kwargs))
+        return self.responses.pop(0)
+
+
+def history_frame(dates, closes):
+    return pd.DataFrame(
+        {
+            "Open": closes,
+            "High": closes,
+            "Low": closes,
+            "Close": closes,
+            "Volume": [100] * len(closes),
+        },
+        index=pd.DatetimeIndex(dates, name="Date"),
+    )
+
+
+def test_initial_download_fetches_full_history_and_persists(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    calls = []
+    responses = [history_frame(["2024-01-02", "2024-01-03"], [10, 11])]
+    monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: FakeTicker(symbol, responses, calls))
+
+    item = {"ticker": "TEST", "symbol": "TEST.DE"}
+    result, mode = builder.update_history(item)
+
+    assert mode == "initial_full_history"
+    assert calls == [("TEST.DE", {"period": "max", "interval": "1d", "auto_adjust": True, "actions": False})]
+    assert list(result["Close"]) == [10, 11]
+    assert (cache / "TEST_daily.csv").exists()
+
+
+def test_incremental_fetch_overlaps_ten_days_and_deduplicates(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    cache.mkdir()
+    history_frame(["2024-01-01", "2024-01-15"], [10, 15]).to_csv(cache / "TEST_daily.csv", index=False)
+
+    calls = []
+    responses = [history_frame(["2024-01-05", "2024-01-15", "2024-01-16"], [12, 16, 17])]
+    monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: FakeTicker(symbol, responses, calls))
+
+    result, mode = builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
+
+    assert mode == "incremental"
+    assert calls[0][1]["start"] == "2024-01-05"
+    assert result["Date"].tolist() == ["2024-01-01", "2024-01-05", "2024-01-15", "2024-01-16"]
+    assert result.loc[result["Date"] == "2024-01-15", "Close"].iloc[0] == 16
+
+
+def test_empty_incremental_response_does_not_overwrite_cache(tmp_path, monkeypatch):
+    cache = tmp_path / "history"
+    monkeypatch.setattr(builder, "HISTORY_DIR", cache)
+    cache.mkdir()
+    original = history_frame(["2024-01-01", "2024-01-15"], [10, 15])
+    original.to_csv(cache / "TEST_daily.csv", index=False)
+
+    calls = []
+    responses = [pd.DataFrame()]
+    monkeypatch.setattr(builder.yf, "Ticker", lambda symbol: FakeTicker(symbol, responses, calls))
+
+    result, mode = builder.update_history({"ticker": "TEST", "symbol": "TEST.DE"})
+
+    assert mode == "no_new_data"
+    assert result["Close"].tolist() == [10, 15]
+    saved = pd.read_csv(cache / "TEST_daily.csv")
+    assert saved["Close"].tolist() == [10, 15]
+
+
+def test_configured_universe_has_30_candidates_and_yahoo_symbols():
+    items = builder.configured()
+
+    assert len(items) == 30
+    assert all(item["ticker"] and item["name"] and item["symbol"] for item in items)
+    assert len({item["ticker"] for item in items}) == 30
+    assert any(item["ticker"] == "Japan" and item["group"] == "Country" for item in items)
