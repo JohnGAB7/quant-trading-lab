@@ -6,7 +6,7 @@ const definitions=[
 {id:"eurostat-gdp",title:"Euro area GDP growth",label:"GROWTH · QUARTERLY",unit:"% y/y",digits:1,kind:"eurostat",dataset:"namq_10_gdp",params:{freq:"Q",geo:"EA",na_item:"B1GQ",s_adj:"SCA",unit:"CLV_PCH_SM",sinceTimePeriod:"2020-Q1"},source:"Eurostat",sourceUrl:"https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table",description:"PIB réel, variation par rapport au même trimestre de l'année précédente."},
 {id:"eurostat-unemployment",title:"Euro area unemployment",label:"LABOUR MARKET · MONTHLY",unit:"%",digits:1,kind:"eurostat",dataset:"une_rt_m",params:{freq:"M",geo:"EA",s_adj:"SA",age:"TOTAL",unit:"PC_ACT",sex:"T",sinceTimePeriod:"2020-01"},source:"Eurostat",sourceUrl:"https://ec.europa.eu/eurostat/databrowser/view/une_rt_m/default/table",description:"Taux de chômage, total, désaisonnalisé."}
 ];
-const $=id=>document.getElementById(id),num=v=>{const n=Number(v);return Number.isFinite(n)?n:null;};
+const $=id=>typeof document==="undefined"?null:document.getElementById(id),num=v=>{const n=Number(v);return Number.isFinite(n)?n:null;};
 const readCache=()=>{try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");}catch{return {};}};
 const writeCache=v=>{try{localStorage.setItem(CACHE_KEY,JSON.stringify(v));}catch{/* optional cache */}};
 const fmt=(v,d,u)=>v===null?"—":new Intl.NumberFormat("fr-BE",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)+" "+u;
