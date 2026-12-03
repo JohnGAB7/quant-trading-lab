@@ -188,3 +188,13 @@ Nouvelle branche de travail : `macro-data-observatory`, créée depuis `master` 
 - Tests Node ajoutés pour parser JSON-stat (dimensions temps première/dernière, valeurs creuses), CSV ECB et configuration des séries ; CI inclut syntaxe et tests dédiés.
 - Limites : endpoints non encore vérifiés depuis un navigateur réel dans cette session ; CORS, schémas exacts et filtres Eurostat doivent être confirmés par la CI navigateur/intégration ou test manuel. L'interface doit montrer explicitement les erreurs réseau et conserver la provenance.
 - Prochaine étape : valider les réponses API, ajouter HICP via le dataset Eurostat courant (après vérification de sa nouvelle structure), puis archive de releases/vintages et calendrier économique sourcé.
+
+
+### Extension HICP — 3 décembre 2026
+
+- Ajout de l'inflation annuelle IPCH de la zone euro depuis le dataset Eurostat courant `prc_hicp_minr` (ECOICOP ver. 2), avec fréquence mensuelle, agrégat `EA21`, total `CP00` et unité `RCH_A`.
+- L'ancien dataset `prc_hicp_manr` n'est pas utilisé : Eurostat le marque comme arrêté et remplacé par `prc_hicp_minr`. La nouvelle table regroupe les indices et taux mensuels dans une seule structure et distingue les unités via la dimension `unit`.
+- La carte affiche le taux annuel d'inflation, pas l'indice de prix ni le taux mensuel. La période observée reste distincte de l'heure de collecte.
+- Références officielles : dataset `prc_hicp_minr` et note Eurostat sur la migration ECOICOP v2. Le code de la dimension de classification retenu est `coicop18`; tests de configuration ajoutés.
+- Limite : la nouvelle série est configurée et couverte par tests unitaires de paramètres/parser, mais son appel live depuis le navigateur n'a pas encore été exécuté dans cette session. La compatibilité CORS ECB reste également à vérifier dans un vrai navigateur.
+- Le compteur de séries du module passe de trois à quatre. Aucun score de surprise ou consensus n'est ajouté.
