@@ -47,6 +47,7 @@ def configured() -> list[dict]:
                     "name": row.get("name") or row.get("product") or str(ticker),
                     "group": group,
                     "symbol": str(symbol),
+                    "mapping_verified": bool(row.get("mapping_verified", False)),
                 })
     return out
 
@@ -170,6 +171,23 @@ def update_history(item: dict) -> tuple[pd.DataFrame, str]:
     return combined, mode
 
 
+def history_eligibility(item: dict, series: pd.Series, today=None) -> tuple[str, str, bool]:
+    """Apply instrument identity and history-quality gates before scanner inclusion."""
+    if not item.get("mapping_verified", False):
+        return (
+            "MAPPING_UNVERIFIED",
+            "Provider history may exist, but product/listing mapping is not verified; excluded from scanner and seasonal analysis",
+            False,
+        )
+    if len(series) < MIN_SCANNER_ROWS:
+        return "SHORT_HISTORY", f"Less than {MIN_SCANNER_ROWS} daily observations; excluded from scanner", False
+    current_date = today or datetime.now(timezone.utc).date()
+    age_days = (current_date - series.index.max().date()).days
+    if age_days > MAX_STALE_DAYS:
+        return "STALE_DATA", f"Latest observation is {age_days} calendar days old", False
+    return "OK", "", True
+
+
 def json_value(value):
     if pd.isna(value):
         return None
@@ -242,17 +260,11 @@ def main():
             row["valid_close_rows"] = len(s)
             row["start"] = str(s.index.min().date()) if len(s) else None
             row["end"] = str(s.index.max().date()) if len(s) else None
-            if len(s) < MIN_SCANNER_ROWS:
-                row["status"] = "SHORT_HISTORY"
-                row["notes"] = f"Less than {MIN_SCANNER_ROWS} daily observations; excluded from scanner"
-            else:
-                age_days = (datetime.now(timezone.utc).date() - s.index.max().date()).days
-                if age_days > MAX_STALE_DAYS:
-                    row["status"] = "STALE_DATA"
-                    row["notes"] = f"Latest observation is {age_days} calendar days old"
-                else:
-                    row["status"] = "OK"
-                    series[item["ticker"]] = s
+            status, notes, eligible = history_eligibility(item, s)
+            row["status"] = status
+            row["notes"] = notes
+            if eligible:
+                series[item["ticker"]] = s
             print(f'{item["ticker"]} {item["symbol"]} {row["status"]} {row["rows"]} ({mode})')
         except Exception as exc:
             row["status"] = "ERROR"

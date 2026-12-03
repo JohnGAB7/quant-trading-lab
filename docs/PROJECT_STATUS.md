@@ -171,3 +171,23 @@ Limites de lecture :
 2. Relier les événements aux expositions réelles des ETF de l'univers, à partir de fiches émetteurs/ISIN vérifiées.
 3. Construire un scénario haussier / central / baissier et un tableau de suivi des hypothèses.
 4. Mettre en place des tests fonctionnels du journal et du calculateur avant d'envisager le paper trading.
+
+
+## 11. Déploiement du Trading Workbench et Market Intelligence — 3 décembre 2026
+
+- PR #4 fusionnée dans `master` : https://github.com/JohnGAB7/quant-trading-lab/pull/4
+- Commit de fusion : `78a5aa193cec3e63d8b0922e6f36a3452a8f7607`.
+- CI Python run #166 / ID `47207342006` : succès, y compris les cinq contrôles de syntaxe JavaScript et pytest.
+- GitHub Pages run #13 / ID `47207342069` : succès, y compris construction des données ETF, persistance de l'historique, upload de l'artefact et déploiement.
+- Pages publiques : dashboard, `workbench.html`, `intelligence.html`. Le workflow confirme la publication côté GitHub ; le contrôle HTTP direct depuis l'environnement de travail reste indisponible.
+- PR #5 fermée sans fusion, car son calculateur séparé doublonnait le Workbench intégré.
+
+## 12. Renforcement du contrôle d'éligibilité des ETF — en cours
+
+- Audit de configuration : 30 candidats dans l'univers, mais seuls 4 ont actuellement `mapping_verified: true` (SPYI, EMIM, IUSN, SEC0). Les autres mappings restent explicitement provisoires.
+- Risque identifié : le pipeline précédent pouvait inclure dans le scanner une série Yahoo fraîche même si le mapping produit/listing n'était pas confirmé.
+- Correctif sur branche `etf-validation-gate` : la vérification `mapping_verified` devient un prérequis à l'inclusion dans le scanner et l'analyse saisonnière. Les historiques peuvent être conservés pour audit, mais les séries non vérifiées reçoivent le statut `MAPPING_UNVERIFIED`.
+- Les contrôles d'historique minimum (60 séances) et de fraîcheur (14 jours calendaires) restent applicables après le contrôle du mapping.
+- Tests ajoutés : univers de 30 candidats avec quatre mappings vérifiés, exclusion d'un mapping non vérifié même si l'historique est présent, inclusion d'un mapping vérifié avec historique suffisant et frais, exclusion d'un historique trop court.
+- Cette mesure ne signifie pas que les quatre instruments sont qualifiés chez IBKR ni que leur liquidité/spread ont été vérifiés. La validation de contrat broker reste une étape distincte.
+- Statut : branche prête pour CI et revue avant PR/merge.
