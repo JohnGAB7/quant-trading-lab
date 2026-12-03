@@ -46,5 +46,5 @@ test("configured official series have provenance and fixed filters", () => {
   assert.equal(definitions.find(x => x.id === "eurostat-unemployment").params.s_adj, "SA");
   const hicp = definitions.find(x => x.id === "eurostat-hicp");
   assert.equal(hicp.dataset, "prc_hicp_minr");
-  assert.deepEqual(hicp.params, { freq: "M", geo: "EA21", unit: "RCH_A", coicop18: "CP00", sinceTimePeriod: "2020-01" });
+  assert.deepEqual(hicp.params, { freq: "M", geo: "EA", unit: "RCH_A", coicop18: "CP00", sinceTimePeriod: "2020-01" });
 });
