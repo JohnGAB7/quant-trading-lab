@@ -30,6 +30,8 @@ jobs:
         run: node --check site/assets/workbench.js
       - name: Check Market Intelligence JavaScript syntax
         run: node --check site/assets/intelligence.js
+      - name: Check Macro Data JavaScript syntax
+        run: node --check site/assets/macro-data.js
       - name: Run test suite
         env:
           PYTHONPATH: src:.
