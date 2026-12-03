@@ -128,3 +128,14 @@ Limites de lecture :
 - Le document détaille le workflow, les sources et leur hiérarchie, les champs de la fiche de trade, les critères d'éligibilité, les garde-fous, les phases d'implémentation et les critères d'acceptation.
 - La capture broker du 3 décembre est traitée comme une observation partielle : 7 opérations déclarées par l'écran, 5 visibles, P&L affiché 102,74 €, traitement TOB non établi.
 - Statut : spécification en revue via PR ; aucune nouvelle fonctionnalité n'est encore implémentée par ce document seul.
+
+
+## 9. Premier prototype Trading Workbench — 3 décembre 2026
+
+- Ajout d'une page autonome `site/workbench.html`, accessible depuis la navigation du dashboard.
+- Journal d'hypothèses local au navigateur : thèse, catalyseur, confirmation, invalidation, horizon et confiance ; suppression et export JSON. Les données restent sur l'appareil et ne sont pas synchronisées.
+- Calculateur de scénario : quantité manuelle ou calculée depuis budget de risque, contrôle du capital, objectif, stop, commissions et friction en points de base.
+- TOB paramétrable avec taux et plafond par opération ; la taxe n'est incluse dans l'estimation dite nette que si l'utilisateur confirme avoir vérifié ces paramètres. Sinon, le résultat est explicitement partiel « avant TOB ».
+- Checklist de préparation et garde-fous pédagogiques ; aucun signal, flux live, connexion broker ou ordre.
+- Références de fiscalité à consulter : SPF Finances (barèmes/plafonds et obligations) https://finances.belgium.be/fr/experts_partenaires/investisseurs/taxe-sur-les-op%C3%A9rations-de-bourse et Wikifin https://www.wikifin.be/fr/impots-emploi-et-revenus/declaration-dimpots/vos-revenus-mobiliers/les-taxes-sur-vos. Les règles ne sont pas codées comme un taux universel ; chaque instrument/classe doit être vérifié.
+- Statut : prototype front-end à tester en CI et dans le navigateur ; pas encore une fonctionnalité de paper trading ni un calcul fiscal certifié.
