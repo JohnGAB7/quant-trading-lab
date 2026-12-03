@@ -112,3 +112,8 @@ The public dashboard now includes an ETF scanner, group filters, ranking by trai
 ## Quantitative theory library
 
 The public website includes an interactive French reference library searchable by topic and category. It covers technical indicators and rolling statistics, returns and descriptive statistics, econometrics/OLS diagnostics, time-series methods (stationarity, ACF/PACF, ADF/KPSS, ARIMA, cointegration, GARCH), machine learning and leakage prevention, portfolio risk, and backtesting/robustness. Each card provides intuition, a formula/definition, application to the lab, limitations and illustrative Python where relevant. These are educational summaries; methodology and formulas should be checked before research use.
+
+
+## Trading Workbench prototype
+
+Open `site/workbench.html` on the deployed site to structure a personal market hypothesis, save it locally in the browser, export the hypothesis journal as JSON, and calculate an illustrative swing-trade scenario. The calculator supports user-entered commissions, spread/slippage assumptions and Belgian TOB rate/cap. TOB is excluded from the result unless the user confirms the instrument-specific rate and cap; this is deliberately not a universal tax table. Browser storage is local to the device and is not synced. No market news feed, broker connection, live signal, or order execution is included. See `docs/TRADING_WORKBENCH_DESIGN.md`.
