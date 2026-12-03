@@ -116,3 +116,58 @@ Limites de lecture :
 - La capture broker est une source partielle et ne suffit pas à valider une stratégie ni le rendement net après TOB.
 - La cible +5 % net par trade est ambitieuse et ne peut pas être garantie. Un objectif de rendement ne remplace jamais une limite de risque.
 - Le projet reste un outil de recherche et d'apprentissage ; aucune connexion broker ni exécution automatique d'ordres n'est mise en place.
+
+
+## 8. Conception du Trading Workbench — 3 décembre 2026
+
+- Nouveau document : [docs/TRADING_WORKBENCH_DESIGN.md](TRADING_WORKBENCH_DESIGN.md).
+- Vision : faire évoluer le dashboard ETF vers un atelier d'apprentissage et de décision combinant théorie, intuition consignée, contexte économique/politique, données de marché, scénarios, calcul du rendement net après TOB et contrôle du risque.
+- Modules proposés : Market Pulse, Hypothesis Journal, Opportunity Scanner, Trade Workbench, moteur de coûts/TOB belge, Paper Trading & Trade Journal, Learning Companion.
+- La cible utilisateur est +5 % net par trade lorsque faisable, jamais garantie ; le système doit pouvoir ne proposer aucun trade.
+- L'univers initial reste les 30 ETF. Pas d'extension immédiate ni d'exécution automatique.
+- Le document détaille le workflow, les sources et leur hiérarchie, les champs de la fiche de trade, les critères d'éligibilité, les garde-fous, les phases d'implémentation et les critères d'acceptation.
+- La capture broker du 3 décembre est traitée comme une observation partielle : 7 opérations déclarées par l'écran, 5 visibles, P&L affiché 102,74 €, traitement TOB non établi.
+- Statut : spécification en revue via PR ; aucune nouvelle fonctionnalité n'est encore implémentée par ce document seul.
+
+
+## 9. Premier prototype Trading Workbench — 3 décembre 2026
+
+- Ajout d'une page autonome `site/workbench.html`, accessible depuis la navigation du dashboard.
+- Journal d'hypothèses local au navigateur : thèse, catalyseur, confirmation, invalidation, horizon et confiance ; suppression et export JSON. Les données restent sur l'appareil et ne sont pas synchronisées.
+- Calculateur de scénario : quantité manuelle ou calculée depuis budget de risque, contrôle du capital, objectif, stop, commissions et friction en points de base.
+- TOB paramétrable avec taux et plafond par opération ; la taxe n'est incluse dans l'estimation dite nette que si l'utilisateur confirme avoir vérifié ces paramètres. Sinon, le résultat est explicitement partiel « avant TOB ».
+- Checklist de préparation et garde-fous pédagogiques ; aucun signal, flux live, connexion broker ou ordre.
+- Références de fiscalité à consulter : SPF Finances (barèmes/plafonds et obligations) https://finances.belgium.be/fr/experts_partenaires/investisseurs/taxe-sur-les-op%C3%A9rations-de-bourse et Wikifin https://www.wikifin.be/fr/impots-emploi-et-revenus/declaration-dimpots/vos-revenus-mobiliers/les-taxes-sur-vos. Les règles ne sont pas codées comme un taux universel ; chaque instrument/classe doit être vérifié.
+- Correctifs du prototype : distinction fait observé / interprétation, source et date du fait ; devise explicitement limitée à EUR dans cette première version ; quantité automatique plafonnée en tenant compte des frais d’entrée.\n- CI étendue avec `node --check site/assets/workbench.js` ; résultat à vérifier après push.\n- Statut : prototype front-end à tester en CI et dans le navigateur ; pas encore une fonctionnalité de paper trading ni un calcul fiscal certifié.
+
+
+### Revue et durcissement du Workbench — 3 décembre 2026
+
+- Une seconde proposition de calculateur a été créée dans une PR séparée puis fermée afin d'éviter deux pages concurrentes. La consolidation se fait dans la page intégrée `site/workbench.html` de la PR #4.
+- Ajout de préréglages TOB 0,12 % / 1 300 €, 0,35 % / 1 600 €, 1,32 % / 4 000 €. Ils remplissent les paramètres mais ne cochent jamais la confirmation fiscale.
+- Ajout d'une barrière de risque : si la perte modélisée au stop dépasse le budget saisi, le scénario est refusé comme non éligible. La quantité automatique continue d'être calculée sous contraintes de capital et risque.
+- Documentation dédiée `docs/TOB_CALCULATOR_METHODOLOGY.md` avec le tableau de classification SICAV/FCP, les liens Wikifin/FSMA et SPF Finances, les formules et les limites.
+- Tests statiques `tests/test_trading_workbench.py` ajoutés. Le workflow CI contient déjà `node --check site/assets/workbench.js`.
+- Sources web consultées le 3 décembre 2026 : Wikifin/FSMA (page mise à jour le 27 janvier 2026) et SPF Finances. Les taux généraux sont documentés, mais aucune classification automatique des ETF de l'univers n'est encore faite.
+- PR #5 fermée car elle doublonnait la page intégrée de la PR #4 ; ses apports TOB ont été reportés dans le Workbench existant.
+- Statut : PR #4 enrichie ; tests CI et revue complète de la logique à confirmer avant fusion. Pas de déploiement de cette nouvelle version à ce stade.
+
+
+## 10. Premier module Market Intelligence — 3 décembre 2026
+
+- Nouvelle page `site/intelligence.html`, accessible depuis le dashboard et le Trading Workbench.
+- « Market Regime Lens » : sept familles de facteurs (taux, inflation, croissance/emploi, énergie, géopolitique/commerce, résultats d'entreprises, devises) avec mécanismes de transmission conditionnels vers les actifs.
+- Journal d'événements : source URL obligatoire, date/heure de publication, fait observé, chiffres publiés/consensus facultatifs, interprétation séparée, actifs concernés, horizon, impact hypothétique, confiance et contre-argument.
+- Filtres par catégorie et recherche ; export JSON ; suppression d'une entrée ou du journal complet après confirmation.
+- Validation renforcée : les URL de source doivent utiliser HTTP ou HTTPS avant d'être stockées ou rendues cliquables.
+- Stockage local navigateur uniquement. Aucun flux d'actualité live, API macro, résumé IA ou score automatique n'est prétendu disponible. Les mécanismes intégrés sont des cadres pédagogiques et non des prédictions.
+- Liens vers le Trading Workbench et Quant Academy pour relier l'événement à une hypothèse puis à un scénario.
+- Fichiers : `site/intelligence.html`, `site/assets/intelligence.css`, `site/assets/intelligence.js`. Navigation mise à jour sur dashboard et workbench.
+- Validation : fichiers ajoutés sur `trading-workbench-design`. La CI doit inclure un contrôle syntaxique JavaScript dédié ; le statut CI de la tête actuelle de PR #4 reste à confirmer. Aucun déploiement ni merge revendiqué.
+- Limites restantes : pas de flux externe, calendrier économique, stockage synchronisé, déduplication d'événements, classement de pertinence, données de consensus, mapping automatisé des actifs ou archive horodatée serveur.
+
+### Priorités suivantes
+1. Ajouter une couche de sources officielles et un calendrier macro (BCE, Fed, Eurostat, BLS), en affichant fréquence, heure de collecte, retard et révisions.
+2. Relier les événements aux expositions réelles des ETF de l'univers, à partir de fiches émetteurs/ISIN vérifiées.
+3. Construire un scénario haussier / central / baissier et un tableau de suivi des hypothèses.
+4. Mettre en place des tests fonctionnels du journal et du calculateur avant d'envisager le paper trading.
