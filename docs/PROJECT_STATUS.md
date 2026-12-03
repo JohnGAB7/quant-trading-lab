@@ -139,3 +139,15 @@ Limites de lecture :
 - Checklist de préparation et garde-fous pédagogiques ; aucun signal, flux live, connexion broker ou ordre.
 - Références de fiscalité à consulter : SPF Finances (barèmes/plafonds et obligations) https://finances.belgium.be/fr/experts_partenaires/investisseurs/taxe-sur-les-op%C3%A9rations-de-bourse et Wikifin https://www.wikifin.be/fr/impots-emploi-et-revenus/declaration-dimpots/vos-revenus-mobiliers/les-taxes-sur-vos. Les règles ne sont pas codées comme un taux universel ; chaque instrument/classe doit être vérifié.
 - Correctifs du prototype : distinction fait observé / interprétation, source et date du fait ; devise explicitement limitée à EUR dans cette première version ; quantité automatique plafonnée en tenant compte des frais d’entrée.\n- CI étendue avec `node --check site/assets/workbench.js` ; résultat à vérifier après push.\n- Statut : prototype front-end à tester en CI et dans le navigateur ; pas encore une fonctionnalité de paper trading ni un calcul fiscal certifié.
+
+
+### Revue et durcissement du Workbench — 3 décembre 2026
+
+- Une seconde proposition de calculateur a été créée dans une PR séparée puis fermée afin d'éviter deux pages concurrentes. La consolidation se fait dans la page intégrée `site/workbench.html` de la PR #4.
+- Ajout de préréglages TOB 0,12 % / 1 300 €, 0,35 % / 1 600 €, 1,32 % / 4 000 €. Ils remplissent les paramètres mais ne cochent jamais la confirmation fiscale.
+- Ajout d'une barrière de risque : si la perte modélisée au stop dépasse le budget saisi, le scénario est refusé comme non éligible. La quantité automatique continue d'être calculée sous contraintes de capital et risque.
+- Documentation dédiée `docs/TOB_CALCULATOR_METHODOLOGY.md` avec le tableau de classification SICAV/FCP, les liens Wikifin/FSMA et SPF Finances, les formules et les limites.
+- Tests statiques `tests/test_trading_workbench.py` ajoutés. Le workflow CI contient déjà `node --check site/assets/workbench.js`.
+- Sources web consultées le 3 décembre 2026 : Wikifin/FSMA (page mise à jour le 27 janvier 2026) et SPF Finances. Les taux généraux sont documentés, mais aucune classification automatique des ETF de l'univers n'est encore faite.
+- PR #5 fermée car elle doublonnait la page intégrée de la PR #4 ; ses apports TOB ont été reportés dans le Workbench existant.
+- Statut : PR #4 enrichie ; tests CI et revue complète de la logique à confirmer avant fusion. Pas de déploiement de cette nouvelle version à ce stade.
