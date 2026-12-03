@@ -60,7 +60,11 @@
     const f=new FormData(event.currentTarget), entry=Object.fromEntries(f.entries());
     const date=new Date(entry.publishedAt);
     if(!Number.isFinite(date.getTime())){$("event-feedback").textContent="Date de publication invalide.";return;}
-    const item={...entry,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString()};
+    let sourceUrl;
+    try { sourceUrl=new URL(entry.source); } catch { $("event-feedback").textContent="URL source invalide."; return; }
+    if(!["https:","http:"].includes(sourceUrl.protocol)){$("event-feedback").textContent="La source doit utiliser HTTP ou HTTPS.";return;}
+    entry.source=sourceUrl.href;
+    const item={...entry,id:globalThis.crypto?.randomUUID?.()||String(Date.now()),createdAt:new Date().toISOString()};
     try {const events=read();events.push(item);write(events);event.currentTarget.reset();$("event-feedback").textContent="Événement enregistré sur cet appareil.";renderEvents();}
     catch {$("event-feedback").textContent="Stockage indisponible : exporte ou vérifie les paramètres du navigateur.";}
   });
