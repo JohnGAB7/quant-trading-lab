@@ -22,6 +22,10 @@ jobs:
         run: node --check site/assets/app.js
       - name: Check theory library JavaScript syntax
         run: node --check site/assets/theory.js
+      - name: Check Quant Academy application JavaScript syntax
+        run: node --check site/academy/academy-app.js
+      - name: Check Quant Academy data JavaScript syntax
+        run: node --check site/academy/academy-data.js
       - name: Run test suite
         env:
           PYTHONPATH: src:.
