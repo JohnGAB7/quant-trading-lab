@@ -116,3 +116,18 @@ Limites de lecture :
 - La capture broker est une source partielle et ne suffit pas à valider une stratégie ni le rendement net après TOB.
 - La cible +5 % net par trade est ambitieuse et ne peut pas être garantie. Un objectif de rendement ne remplace jamais une limite de risque.
 - Le projet reste un outil de recherche et d'apprentissage ; aucune connexion broker ni exécution automatique d'ordres n'est mise en place.
+
+
+## 9. Trade Workbench V1 — calculateur de rendement net (3 décembre 2026)
+
+- Nouvelle page : `site/workbench/index.html`, accessible depuis la navigation du dashboard.
+- Fichiers : `site/workbench/workbench.js`, `site/workbench/workbench.css`.
+- La V1 permet de saisir ticker, prix d'entrée, quantité, objectif, stop, commissions achat/vente, slippage en points de base, taux TOB, cible de rendement net et budget de risque.
+- Calcule les prix d'exécution modélisés, commissions, slippage, TOB achat/vente avec plafonds par opération, capital engagé, P&L net estimé, rendement net, perte au stop et ratio gain/perte.
+- La devise V1 est l'EUR. Scénario long uniquement (stop < entrée < objectif). Aucun ordre broker n'est transmis.
+- Le taux TOB démarre obligatoirement sur « À confirmer » ; aucun taux n'est inféré à partir du ticker. Tant que le taux n'est pas renseigné, le rendement est marqué provisoire et la cible n'est pas déclarée atteinte.
+- Sources officielles consultées le 3 décembre 2026 : Wikifin/FSMA (tableau des classes de parts SICAV/FCP et taux) et SPF Finances (plafonds). Détail et formule dans `docs/TOB_CALCULATOR_METHODOLOGY.md`.
+- Taux documentés dans le prototype : 0,12 % / plafond 1 300 €, 0,35 % / plafond 1 600 €, 1,32 % / plafond 4 000 €, par opération.
+- Tests statiques ajoutés dans `tests/test_trade_workbench.py`; CI étendue avec `node --check site/workbench/workbench.js`.
+- Limites : aucune classification automatique du fonds/compartiment, aucun tarif broker connecté, aucune fiscalité de plus-value/précompte, aucune modélisation du gap/liquidité/change. L'identification TOB doit être vérifiée pour la classe de parts exacte.
+- Statut : implémentation sur branche `trade-net-calculator-v1`, en attente de CI et revue PR. Le rendu navigateur n'a pas encore été vérifié.
