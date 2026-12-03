@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const fields = ["ticker","currency","entry","quantity","target","stop","buy-fee","sell-fee","tob-rate","slippage","target-net","risk-budget"];
+  const fields = ["ticker","entry","quantity","target","stop","buy-fee","sell-fee","tob-rate","slippage","target-net","risk-budget"];
   const money = (value, currency) => new Intl.NumberFormat("fr-BE",{style:"currency",currency,maximumFractionDigits:2}).format(value);
   const pct = value => new Intl.NumberFormat("fr-BE",{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
   const number = id => Number($(id).value);
@@ -55,7 +55,7 @@
     ].map(([label,value])=>"<div><span>"+label+"</span><strong>"+value+"</strong></div>").join("");
     const rr=stopLoss>0?netPnl/stopLoss:null;
     const lines=[
-      "<p><strong>"+$("ticker").value.toUpperCase()+"</strong> · achat "+qty+" unités.</p>",
+      "<p><strong>Position longue</strong> · "+qty+" unités.</p>",
       "<p>Exécution achat modélisée : "+money(buyExec,currency)+" ; sortie objectif : "+money(targetExec,currency)+" ; sortie stop : "+money(stopExec,currency)+".</p>",
       "<p>Rendement net estimé : <strong>"+pct(provisionalReturn)+"</strong>"+(netKnown?"":" avant TOB confirmée")+".</p>",
       "<p>Perte estimée au stop : <strong>"+money(stopLoss,currency)+"</strong> ; budget saisi : "+money(riskBudget,currency)+".</p>",
