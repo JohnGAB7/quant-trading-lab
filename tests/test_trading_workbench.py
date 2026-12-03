@@ -40,7 +40,7 @@ def test_workbench_has_tob_presets_and_risk_gate():
     js = SCRIPT.read_text(encoding="utf-8")
     assert 'id="tob-preset"' in html
     assert 'value="0.12"' in html and 'value="0.35"' in html and 'value="1.32"' in html
-    assert "taxUnknown?"Cible +5 % net" in js
+    assert 'taxUnknown?"Cible +5 % net' in js
     assert "if(loss>risk)" in js
     assert "TOB non incluse" in js
     assert "export-journal" in html
