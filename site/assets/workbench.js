@@ -14,7 +14,7 @@ const invalid=capital===null||risk===null||entry===null||target===null||stop===n
 if(invalid){showEmpty("Paramètres incomplets ou incohérents","Il faut un capital, un budget de risque, une entrée, un objectif supérieur à l’entrée et un stop inférieur à l’entrée.");return}
 if(taxOn&&(rate===null||cap===null||rate<0||cap<=0)){showEmpty("Paramètres TOB incomplets","Renseigne le taux et le plafond vérifiés, ou décoche la confirmation TOB.");return}
 const perSide=(notional,includeTax)=>sideCosts(notional,commission,friction,rate,cap,taxOn&&includeTax);
-const maxByCapital=Math.floor(capital/entry);let qty=manualQty!==null?Math.floor(manualQty):maxByCapital;
+let loCap=0,hiCap=Math.floor(capital/entry);while(loCap<hiCap){const mid=Math.ceil((loCap+hiCap)/2),cost=mid*entry+perSide(mid*entry,true).total;if(cost<=capital)loCap=mid;else hiCap=mid-1}const maxByCapital=loCap;let qty=manualQty!==null?Math.floor(manualQty):maxByCapital;
 if(manualQty===null){let lo=0,hi=maxByCapital;while(lo<hi){const mid=Math.ceil((lo+hi)/2),buy=mid*entry,exit=mid*stop,loss=mid*(entry-stop)+perSide(buy,true).total+perSide(exit,true).total;if(loss<=risk)lo=mid;else hi=mid-1}qty=lo}
 if(qty<1||qty>maxByCapital){showEmpty("Taille de position non éligible","La quantité doit être positive et respecter le capital maximal.");return}
 const buy=qty*entry,sell=qty*target,stopSell=qty*stop,entryCosts=perSide(buy,true),exitCosts=perSide(sell,true),stopCosts=perSide(stopSell,true),gross=sell-buy,net=gross-entryCosts.total-exitCosts.total,loss=buy-stopSell+entryCosts.total+stopCosts.total,netPct=net/buy,rr=loss>0?net/loss:NaN;
