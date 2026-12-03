@@ -151,3 +151,22 @@ Limites de lecture :
 - Sources web consultées le 3 décembre 2026 : Wikifin/FSMA (page mise à jour le 27 janvier 2026) et SPF Finances. Les taux généraux sont documentés, mais aucune classification automatique des ETF de l'univers n'est encore faite.
 - PR #5 fermée car elle doublonnait la page intégrée de la PR #4 ; ses apports TOB ont été reportés dans le Workbench existant.
 - Statut : PR #4 enrichie ; tests CI et revue complète de la logique à confirmer avant fusion. Pas de déploiement de cette nouvelle version à ce stade.
+
+
+## 10. Premier module Market Intelligence — 3 décembre 2026
+
+- Nouvelle page `site/intelligence.html`, accessible depuis le dashboard et le Trading Workbench.
+- « Market Regime Lens » : sept familles de facteurs (taux, inflation, croissance/emploi, énergie, géopolitique/commerce, résultats d'entreprises, devises) avec mécanismes de transmission conditionnels vers les actifs.
+- Journal d'événements : source URL obligatoire, date/heure de publication, fait observé, chiffres publiés/consensus facultatifs, interprétation séparée, actifs concernés, horizon, impact hypothétique, confiance et contre-argument.
+- Filtres par catégorie et recherche ; export JSON ; suppression d'une entrée ou du journal complet après confirmation.
+- Stockage local navigateur uniquement. Aucun flux d'actualité live, API macro, résumé IA ou score automatique n'est prétendu disponible. Les mécanismes intégrés sont des cadres pédagogiques et non des prédictions.
+- Liens vers le Trading Workbench et Quant Academy pour relier l'événement à une hypothèse puis à un scénario.
+- Fichiers : `site/intelligence.html`, `site/assets/intelligence.css`, `site/assets/intelligence.js`. Navigation mise à jour sur dashboard et workbench.
+- Validation : fichiers ajoutés sur `trading-workbench-design`. La CI doit inclure un contrôle syntaxique JavaScript dédié ; le statut CI de la tête actuelle de PR #4 reste à confirmer. Aucun déploiement ni merge revendiqué.
+- Limites restantes : pas de flux externe, calendrier économique, stockage synchronisé, déduplication d'événements, classement de pertinence, données de consensus, mapping automatisé des actifs ou archive horodatée serveur.
+
+### Priorités suivantes
+1. Ajouter une couche de sources officielles et un calendrier macro (BCE, Fed, Eurostat, BLS), en affichant fréquence, heure de collecte, retard et révisions.
+2. Relier les événements aux expositions réelles des ETF de l'univers, à partir de fiches émetteurs/ISIN vérifiées.
+3. Construire un scénario haussier / central / baissier et un tableau de suivi des hypothèses.
+4. Mettre en place des tests fonctionnels du journal et du calculateur avant d'envisager le paper trading.
