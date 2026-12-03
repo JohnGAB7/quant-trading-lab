@@ -26,6 +26,8 @@ jobs:
         run: node --check site/academy/academy-app.js
       - name: Check Quant Academy data JavaScript syntax
         run: node --check site/academy/academy-data.js
+      - name: Check Trading Workbench JavaScript syntax
+        run: node --check site/assets/workbench.js
       - name: Run test suite
         env:
           PYTHONPATH: src:.
