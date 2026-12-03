@@ -171,3 +171,20 @@ Limites de lecture :
 2. Relier les événements aux expositions réelles des ETF de l'univers, à partir de fiches émetteurs/ISIN vérifiées.
 3. Construire un scénario haussier / central / baissier et un tableau de suivi des hypothèses.
 4. Mettre en place des tests fonctionnels du journal et du calculateur avant d'envisager le paper trading.
+
+
+## Macro Data Observatory — sources officielles connectées
+
+Nouvelle branche de travail : `macro-data-observatory`, créée depuis `master` après fusion de la PR #4.
+
+- Section intégrée à `site/intelligence.html` avec actualisation manuelle, cartes de données, mini-séries, période observée, date/heure de collecte, provenance et liens officiels.
+- Trois séries interrogées directement depuis le navigateur :
+  1. ECB deposit facility rate — ECB Data Portal, série `FM.D.U2.EUR.4F.KR.DFR.LEV`, CSV SDMX.
+  2. Croissance du PIB réel de la zone euro — Eurostat `namq_10_gdp`, fréquence trimestrielle, `B1GQ`, `SCA`, `CLV_PCH_SM`.
+  3. Taux de chômage de la zone euro — Eurostat `une_rt_m`, fréquence mensuelle, désaisonnalisé, total, `PC_ACT`.
+- Cache local navigateur pour afficher la dernière collecte connue si l'API est indisponible ; l'âge du cache est affiché et n'est pas présenté comme une actualisation.
+- Aucun consensus de marché, prévision, score de surprise ou calendrier macro n'est fabriqué. La comparaison période précédente est descriptive, pas une surprise par rapport aux attentes.
+- Eurostat indique que ses datasets sont mis à jour deux fois par jour lorsque de nouvelles données sont disponibles, mais que l'API expose la dernière version et ne documente pas un historique complet des versions. Pour les backtests sans look-ahead, il faudra construire une archive horodatée des vintages disponibles au moment de la publication.
+- Tests Node ajoutés pour parser JSON-stat (dimensions temps première/dernière, valeurs creuses), CSV ECB et configuration des séries ; CI inclut syntaxe et tests dédiés.
+- Limites : endpoints non encore vérifiés depuis un navigateur réel dans cette session ; CORS, schémas exacts et filtres Eurostat doivent être confirmés par la CI navigateur/intégration ou test manuel. L'interface doit montrer explicitement les erreurs réseau et conserver la provenance.
+- Prochaine étape : valider les réponses API, ajouter HICP via le dataset Eurostat courant (après vérification de sa nouvelle structure), puis archive de releases/vintages et calendrier économique sourcé.
