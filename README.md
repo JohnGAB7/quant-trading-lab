@@ -117,3 +117,8 @@ The public website includes an interactive French reference library searchable b
 ## Trading Workbench prototype
 
 Open `site/workbench.html` on the deployed site to structure a personal market hypothesis, save it locally in the browser, export the hypothesis journal as JSON, and calculate an illustrative swing-trade scenario. The calculator supports user-entered commissions, spread/slippage assumptions and Belgian TOB rate/cap. TOB is excluded from the result unless the user confirms the instrument-specific rate and cap; this is deliberately not a universal tax table. Browser storage is local to the device and is not synced. No market news feed, broker connection, live signal, or order execution is included. See `docs/TRADING_WORKBENCH_DESIGN.md`.
+
+
+## Market Intelligence prototype
+
+Open `site/intelligence.html` to explore macroeconomic transmission mechanisms and maintain a sourced event ledger. The mechanism lens is educational and conditional; it does not infer a live market regime. Events are manually entered with publication time, source URL, observed fact, interpretation, affected assets, horizon, confidence and counterargument. Entries remain in local browser storage and can be exported as JSON. No news API, live feed or automated sentiment scoring is connected.
