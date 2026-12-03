@@ -116,3 +116,15 @@ Limites de lecture :
 - La capture broker est une source partielle et ne suffit pas à valider une stratégie ni le rendement net après TOB.
 - La cible +5 % net par trade est ambitieuse et ne peut pas être garantie. Un objectif de rendement ne remplace jamais une limite de risque.
 - Le projet reste un outil de recherche et d'apprentissage ; aucune connexion broker ni exécution automatique d'ordres n'est mise en place.
+
+
+## 8. Conception du Trading Workbench — 3 décembre 2026
+
+- Nouveau document : [docs/TRADING_WORKBENCH_DESIGN.md](TRADING_WORKBENCH_DESIGN.md).
+- Vision : faire évoluer le dashboard ETF vers un atelier d'apprentissage et de décision combinant théorie, intuition consignée, contexte économique/politique, données de marché, scénarios, calcul du rendement net après TOB et contrôle du risque.
+- Modules proposés : Market Pulse, Hypothesis Journal, Opportunity Scanner, Trade Workbench, moteur de coûts/TOB belge, Paper Trading & Trade Journal, Learning Companion.
+- La cible utilisateur est +5 % net par trade lorsque faisable, jamais garantie ; le système doit pouvoir ne proposer aucun trade.
+- L'univers initial reste les 30 ETF. Pas d'extension immédiate ni d'exécution automatique.
+- Le document détaille le workflow, les sources et leur hiérarchie, les champs de la fiche de trade, les critères d'éligibilité, les garde-fous, les phases d'implémentation et les critères d'acceptation.
+- La capture broker du 3 décembre est traitée comme une observation partielle : 7 opérations déclarées par l'écran, 5 visibles, P&L affiché 102,74 €, traitement TOB non établi.
+- Statut : spécification en revue via PR ; aucune nouvelle fonctionnalité n'est encore implémentée par ce document seul.
