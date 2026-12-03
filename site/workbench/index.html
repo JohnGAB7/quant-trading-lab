@@ -16,7 +16,7 @@
 <div class="wb-section-title"><span>01</span><div><h2>Scénario de marché</h2><p>Définis le titre, le sens et les niveaux envisagés.</p></div></div>
 <div class="wb-fields">
 <label>Instrument / ticker<input id="ticker" value="SPYI" maxlength="24"></label>
-<label>Devise<select id="currency"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CHF">CHF</option></select></label>
+<label>Devise de calcul<input value="EUR" disabled></label>
 <label>Prix d'entrée estimé<input id="entry" type="number" min="0.0001" step="0.0001" value="11.75" required></label>
 <label>Quantité<input id="quantity" type="number" min="1" step="1" value="100" required></label>
 <label>Objectif de sortie<input id="target" type="number" min="0.0001" step="0.0001" value="12.50" required></label>
@@ -24,12 +24,11 @@
 </div>
 <div class="wb-section-title"><span>02</span><div><h2>Coûts et fiscalité</h2><p>Paramètres modifiables ; vérifie les tarifs réels de ton broker.</p></div></div>
 <div class="wb-fields">
-<label>Commission achat (€)<input id="buy-fee" type="number" min="0" step="0.01" value="1.25"></label>
-<label>Commission vente (€)<input id="sell-fee" type="number" min="0" step="0.01" value="1.25"></label>
-<label>TOB achat<select id="buy-tob"><option value="unknown" selected>À confirmer</option><option value="0.0012">0,12 %</option><option value="0.0035">0,35 %</option><option value="0.0132">1,32 %</option><option value="0">Exonéré (à justifier)</option></select></label>
-<label>TOB vente<select id="sell-tob"><option value="unknown" selected>À confirmer</option><option value="0.0012">0,12 %</option><option value="0.0035">0,35 %</option><option value="0.0132">1,32 %</option><option value="0">Exonéré (à justifier)</option></select></label>
+<label>Commission achat (EUR)<input id="buy-fee" type="number" min="0" step="0.01" value="1.25"></label>
+<label>Commission vente (EUR)<input id="sell-fee" type="number" min="0" step="0.01" value="1.25"></label>
+<label>TOB applicable (achat et vente)<select id="tob-rate"><option value="unknown" selected>À confirmer</option><option value="0.0012">0,12 % · plafond 1 300 €</option><option value="0.0035">0,35 % · plafond 1 600 €</option><option value="0.0132">1,32 % · plafond 4 000 €</option><option value="0">Exonéré (à justifier)</option></select></label>
 <label>Slippage estimé (bps par côté)<input id="slippage" type="number" min="0" max="500" step="0.5" value="5"></label>
-<label>Plafond TOB par opération (€)<select id="tob-cap"><option value="1300">1 300 € (0,12 %)</option><option value="1600">1 600 € (0,35 %)</option><option value="4000">4 000 € (1,32 %)</option></select></label>
+<label>Base de calcul<input value="EUR · montant de chaque opération" disabled></label>
 </div>
 <p class="wb-small">La sélection d'un taux ne vérifie pas automatiquement l'ISIN, la forme juridique, la classe de part ou l'inscription FSMA/EEE. Le taux achat et le taux vente sont laissés indépendants pour éviter une classification automatique erronée.</p>
 <div class="wb-section-title"><span>03</span><div><h2>Discipline</h2><p>La cible est un filtre, jamais une obligation de prendre position.</p></div></div>
