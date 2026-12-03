@@ -130,5 +130,6 @@ The Market Intelligence page now queries three public official time series direc
 - ECB deposit facility rate (ECB Data Portal SDMX CSV; series `FM.D.U2.EUR.4F.KR.DFR.LEV`).
 - Euro area real GDP growth (Eurostat `namq_10_gdp`, year-on-year chain-linked volume growth).
 - Euro area seasonally adjusted unemployment rate (Eurostat `une_rt_m`).
+- Euro area HICP annual inflation (Eurostat `prc_hicp_minr`, ECOICOP v2, all-items `CP00`, annual rate `RCH_A`, Euro area aggregate `EA21`).
 
 The UI displays the observation period separately from browser collection time, links to each source, caches results locally for resilience, and exposes a manual refresh. It does not invent a market consensus, release calendar, or surprise score. Eurostat's API returns the latest dataset values and does not provide a complete vintage history; revisions and release-time backtesting therefore require a separate archival process. The macro module is browser-only and requires network access to the official endpoints.
