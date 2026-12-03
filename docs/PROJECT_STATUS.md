@@ -178,16 +178,18 @@ Limites de lecture :
 Nouvelle branche de travail : `macro-data-observatory-v2`, créée depuis le `master` actualisé.
 
 - Section intégrée à `site/intelligence.html` avec actualisation manuelle, cartes de données, mini-séries, période observée, date/heure de collecte, provenance et liens officiels.
-- Trois séries interrogées directement depuis le navigateur :
+- Quatre séries interrogées directement depuis le navigateur :
   1. ECB deposit facility rate — ECB Data Portal, série `FM.D.U2.EUR.4F.KR.DFR.LEV`, CSV SDMX.
   2. Croissance du PIB réel de la zone euro — Eurostat `namq_10_gdp`, fréquence trimestrielle, `B1GQ`, `SCA`, `CLV_PCH_SM`.
   3. Taux de chômage de la zone euro — Eurostat `une_rt_m`, fréquence mensuelle, désaisonnalisé, total, `PC_ACT`.
+  4. Inflation annuelle IPCH — Eurostat `prc_hicp_minr`, `coicop18=CP00`, `unit=RCH_A`, agrégat historique de zone euro `geo=EA`.
 - Cache local navigateur pour afficher la dernière collecte connue si l'API est indisponible ; l'âge du cache est affiché et n'est pas présenté comme une actualisation.
 - Aucun consensus de marché, prévision, score de surprise ou calendrier macro n'est fabriqué. La comparaison période précédente est descriptive, pas une surprise par rapport aux attentes.
 - Eurostat indique que ses datasets sont mis à jour deux fois par jour lorsque de nouvelles données sont disponibles, mais que l'API expose la dernière version et ne documente pas un historique complet des versions. Pour les backtests sans look-ahead, il faudra construire une archive horodatée des vintages disponibles au moment de la publication.
 - Tests Node ajoutés pour parser JSON-stat (dimensions temps première/dernière, valeurs creuses), CSV ECB et configuration des séries ; CI inclut syntaxe et tests dédiés.
 - Limites : endpoints non encore vérifiés depuis un navigateur réel dans cette session ; CORS, schémas exacts et filtres Eurostat doivent être confirmés par la CI navigateur/intégration ou test manuel. L'interface doit montrer explicitement les erreurs réseau et conserver la provenance.
-- Prochaine étape : valider les réponses API, ajouter HICP via le dataset Eurostat courant (après vérification de sa nouvelle structure), puis archive de releases/vintages et calendrier économique sourcé.
+- PR active de cette évolution : https://github.com/JohnGAB7/quant-trading-lab/pull/8 (branche `macro-data-observatory-v2`). La PR #7 a été fermée sans fusion car sa branche était en retard sur `master`; ses changements ont été reportés sur la branche actualisée.
+- Prochaines étapes : vérifier les quatre endpoints depuis un navigateur réel (dont CORS ECB), puis construire une archive horodatée des observations/vintages et un calendrier économique uniquement à partir de publications officielles sourcées.
 
 
 ### Extension HICP — 3 décembre 2026
@@ -198,3 +200,11 @@ Nouvelle branche de travail : `macro-data-observatory-v2`, créée depuis le `ma
 - Références officielles : dataset `prc_hicp_minr` et note Eurostat sur la migration ECOICOP v2. Le code de la dimension de classification retenu est `coicop18`; tests de configuration ajoutés.
 - Limite : la nouvelle série est configurée et couverte par tests unitaires de paramètres/parser, mais son appel live depuis le navigateur n'a pas encore été exécuté dans cette session. La compatibilité CORS ECB reste également à vérifier dans un vrai navigateur.
 - Le compteur de séries du module passe de trois à quatre. Aucun score de surprise ou consensus n'est ajouté.
+
+
+### Suivi PR #8 — 3 décembre 2026
+
+- PR #8 : https://github.com/JohnGAB7/quant-trading-lab/pull/8 — ouverte, non fusionnée.
+- Branche `macro-data-observatory-v2` recréée depuis le dernier `master` afin d'intégrer deux commits récents de persistance d'historique ETF et de gate de validation des mappings. Comparaison Git : 7 commits en avance, 0 en retard sur `master`.
+- PR #7 fermée sans fusion (branche divergente, 2 commits derrière `master`); aucune modification n'a été perdue dans le report.
+- Les tests de parsing et de configuration sont dans `tests/test_macro_data.js`; aucun résultat CI postérieur à cette dernière tête n'a encore été obtenu. Les tests live API et CORS restent explicitement à faire.
