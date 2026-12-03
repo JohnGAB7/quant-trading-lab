@@ -192,7 +192,7 @@ Nouvelle branche de travail : `macro-data-observatory`, créée depuis `master` 
 
 ### Extension HICP — 3 décembre 2026
 
-- Ajout de l'inflation annuelle IPCH de la zone euro depuis le dataset Eurostat courant `prc_hicp_minr` (ECOICOP ver. 2), avec fréquence mensuelle, agrégat `EA21`, total `CP00` et unité `RCH_A`.
+- Ajout de l'inflation annuelle IPCH de la zone euro depuis le dataset Eurostat courant `prc_hicp_minr` (ECOICOP ver. 2), avec fréquence mensuelle, agrégat évolutif de la zone euro `EA`, total `CP00` et unité `RCH_A`.
 - L'ancien dataset `prc_hicp_manr` n'est pas utilisé : Eurostat le marque comme arrêté et remplacé par `prc_hicp_minr`. La nouvelle table regroupe les indices et taux mensuels dans une seule structure et distingue les unités via la dimension `unit`.
 - La carte affiche le taux annuel d'inflation, pas l'indice de prix ni le taux mensuel. La période observée reste distincte de l'heure de collecte.
 - Références officielles : dataset `prc_hicp_minr` et note Eurostat sur la migration ECOICOP v2. Le code de la dimension de classification retenu est `coicop18`; tests de configuration ajoutés.
