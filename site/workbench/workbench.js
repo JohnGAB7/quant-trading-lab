@@ -1,15 +1,16 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const fields = ["ticker","currency","entry","quantity","target","stop","buy-fee","sell-fee","buy-tob","sell-tob","slippage","tob-cap","target-net","risk-budget"];
+  const fields = ["ticker","currency","entry","quantity","target","stop","buy-fee","sell-fee","tob-rate","slippage","target-net","risk-budget"];
   const money = (value, currency) => new Intl.NumberFormat("fr-BE",{style:"currency",currency,maximumFractionDigits:2}).format(value);
   const pct = value => new Intl.NumberFormat("fr-BE",{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
   const number = id => Number($(id).value);
-  const tax = (notional, rate, cap) => rate === "unknown" ? null : Math.min(notional * Number(rate), cap);
+  const capForRate = rate => rate === 0.0012 ? 1300 : rate === 0.0035 ? 1600 : rate === 0.0132 ? 4000 : Infinity;
+  const tax = (notional, rate) => rate === "unknown" ? null : Math.min(notional * Number(rate), capForRate(Number(rate)));
   function calculate(event) {
     if (event) event.preventDefault();
     const entry=number("entry"), qty=number("quantity"), target=number("target"), stop=number("stop");
-    const buyFee=number("buy-fee"), sellFee=number("sell-fee"), slip=number("slippage")/10000, cap=number("tob-cap");
-    const buyRate=$("buy-tob").value, sellRate=$("sell-tob").value, currency=$("currency").value;
+    const buyFee=number("buy-fee"), sellFee=number("sell-fee"), slip=number("slippage")/10000;
+    const rate=$("tob-rate").value, currency="EUR";
     const targetNet=number("target-net")/100, riskBudget=number("risk-budget");
     if (![entry,qty,target,stop,buyFee,sellFee,slip,targetNet,riskBudget].every(Number.isFinite) || entry<=0 || qty<=0 || target<=0 || stop<=0 || buyFee<0 || sellFee<0 || target<=entry || stop>=entry || slip<0) {
       $("eligibility").textContent="Vérifie les niveaux : scénario long attendu avec stop < entrée < objectif.";
@@ -18,7 +19,7 @@
     const buyExec=entry*(1+slip), targetExec=target*(1-slip), stopExec=stop*(1-slip);
     const buyGross=entry*qty, buyNotional=buyExec*qty, targetNotional=targetExec*qty, stopNotional=stopExec*qty;
     const buySlippage=buyNotional-buyGross, targetSlippage=(target-targetExec)*qty, stopSlippage=(stop-stopExec)*qty;
-    const buyTob=tax(buyNotional,buyRate,cap), sellTob=tax(targetNotional,sellRate,cap), stopTob=tax(stopNotional,sellRate,cap);
+    const buyTob=tax(buyNotional,rate), sellTob=tax(targetNotional,rate), stopTob=tax(stopNotional,rate);
     const taxKnown=buyTob!==null && sellTob!==null;
     const stopTaxKnown=buyTob!==null && stopTob!==null;
     const invested=buyNotional+buyFee+(buyTob??0);
