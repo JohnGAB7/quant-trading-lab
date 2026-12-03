@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Workbench — Quant Trading Lab</title>
+<meta name="description" content="Préparer un scénario de trade et estimer son rendement net après coûts et TOB belge.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header class="topbar"><div class="brand">◈ QUANT <span>TRADING LAB</span></div><nav><a href="../index.html">Dashboard</a><a href="../academy/index.html">Quant Academy</a><a href="index.html" aria-current="page">Trade Workbench</a><a href="https://github.com/JohnGAB7/quant-trading-lab">GitHub ↗</a></nav></header>
+<main class="wb-main">
+<section class="wb-hero"><p class="eyebrow">PERSONAL DECISION WORKBENCH · V1</p><h1>Préparer un trade.<br><em>Comprendre le risque.</em></h1><p class="lead">Calcule le rendement potentiel après commissions, slippage et TOB belge. Aucun ordre n'est transmis. Les taux doivent être confirmés pour chaque instrument.</p><div class="wb-notice"><strong>Mode calculateur uniquement.</strong> Le résultat est une simulation basée sur tes hypothèses, pas une prévision ni une recommandation.</div></section>
+<section class="wb-grid">
+<form id="trade-form" class="panel wb-form">
+<div class="wb-section-title"><span>01</span><div><h2>Scénario de marché</h2><p>Définis le titre, le sens et les niveaux envisagés.</p></div></div>
+<div class="wb-fields">
+<label>Instrument / ticker<input id="ticker" value="SPYI" maxlength="24"></label>
+<label>Devise<select id="currency"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CHF">CHF</option></select></label>
+<label>Prix d'entrée estimé<input id="entry" type="number" min="0.0001" step="0.0001" value="11.75" required></label>
+<label>Quantité<input id="quantity" type="number" min="1" step="1" value="100" required></label>
+<label>Objectif de sortie<input id="target" type="number" min="0.0001" step="0.0001" value="12.50" required></label>
+<label>Stop / invalidation<input id="stop" type="number" min="0.0001" step="0.0001" value="11.30" required></label>
+</div>
+<div class="wb-section-title"><span>02</span><div><h2>Coûts et fiscalité</h2><p>Paramètres modifiables ; vérifie les tarifs réels de ton broker.</p></div></div>
+<div class="wb-fields">
+<label>Commission achat (€)<input id="buy-fee" type="number" min="0" step="0.01" value="1.25"></label>
+<label>Commission vente (€)<input id="sell-fee" type="number" min="0" step="0.01" value="1.25"></label>
+<label>TOB achat<select id="buy-tob"><option value="unknown" selected>À confirmer</option><option value="0.0012">0,12 %</option><option value="0.0035">0,35 %</option><option value="0.0132">1,32 %</option><option value="0">Exonéré (à justifier)</option></select></label>
+<label>TOB vente<select id="sell-tob"><option value="unknown" selected>À confirmer</option><option value="0.0012">0,12 %</option><option value="0.0035">0,35 %</option><option value="0.0132">1,32 %</option><option value="0">Exonéré (à justifier)</option></select></label>
+<label>Slippage estimé (bps par côté)<input id="slippage" type="number" min="0" max="500" step="0.5" value="5"></label>
+<label>Plafond TOB par opération (€)<select id="tob-cap"><option value="1300">1 300 € (0,12 %)</option><option value="1600">1 600 € (0,35 %)</option><option value="4000">4 000 € (1,32 %)</option></select></label>
+</div>
+<p class="wb-small">La sélection d'un taux ne vérifie pas automatiquement l'ISIN, la forme juridique, la classe de part ou l'inscription FSMA/EEE. Le taux achat et le taux vente sont laissés indépendants pour éviter une classification automatique erronée.</p>
+<div class="wb-section-title"><span>03</span><div><h2>Discipline</h2><p>La cible est un filtre, jamais une obligation de prendre position.</p></div></div>
+<div class="wb-fields">
+<label>Cible de rendement net (%)<input id="target-net" type="number" min="0" max="100" step="0.1" value="5"></label>
+<label>Risque maximal autorisé (€)<input id="risk-budget" type="number" min="0" step="0.01" value="5"></label>
+</div>
+<div class="wb-actions"><button type="submit" class="primary-button">Calculer le scénario</button><button type="reset" class="secondary-button">Réinitialiser</button></div>
+</form>
+<aside class="wb-results">
+<div class="panel wb-result-main"><p class="eyebrow">RENDEMENT NET ESTIMÉ</p><div id="net-return" class="wb-big">—</div><div id="eligibility" class="wb-status">Complète les paramètres TOB pour calculer.</div><div class="wb-kpis"><div><small>P&L net à l'objectif</small><strong id="net-pnl">—</strong></div><div><small>Coûts totaux estimés</small><strong id="total-costs">—</strong></div><div><small>Capital engagé</small><strong id="capital">—</strong></div><div><small>Perte nette au stop</small><strong id="stop-loss">—</strong></div></div></div>
+<div class="panel"><h3>Décomposition des coûts</h3><div id="cost-breakdown" class="wb-breakdown">Renseigne les paramètres pour afficher le détail.</div></div>
+<div class="panel"><h3>Lecture du scénario</h3><div id="scenario-review" class="wb-review">L'analyse apparaîtra après calcul.</div></div>
+<div class="panel wb-caution"><h3>Ce que ce calcul ne couvre pas</h3><ul><li>Fiscalité éventuelle des plus-values et précompte mobilier.</li><li>Risque de gap : un stop ne garantit pas le prix de sortie.</li><li>Variation de change, frais de marché et taxes autres que celles saisies.</li><li>Erreur de classification TOB ou taux différent appliqué par le broker.</li></ul></div>
+</aside>
+</section>
+<section class="panel wb-method"><h2>Comment la TOB est déterminée en Belgique</h2><p>Il n'existe pas un taux unique pour tous les ETF. Le taux dépend notamment de la forme juridique du fonds, de sa classe de parts et de son enregistrement. La classification doit être confirmée à partir de la documentation du fonds et des listes FSMA, et si nécessaire auprès du courtier.</p><ul><li>Les taux généraux documentés sont 0,12 %, 0,35 % et 1,32 %, avec plafonds respectifs de 1 300 €, 1 600 € et 4 000 € par opération.</li><li>Les parts de capitalisation de SICAV cotées inscrites sur la liste FSMA peuvent relever de 1,32 % ; d'autres parts de SICAV cotées relevant du cadre EEE peuvent relever de 0,12 % ; les SICAV cotées hors de ces listes peuvent relever de 0,35 %.</li><li>Pour les ETF, il faut d'abord identifier la forme juridique : SICAV ou FCP, puis appliquer le régime correspondant. Ne déduis pas le taux uniquement de « Acc », « Dist » ou du pays de cotation.</li></ul><p class="wb-sources">Sources : <a href="https://www.wikifin.be/fr/impots-emploi-et-revenus/declaration-dimpots/vos-revenus-mobiliers/les-taxes-sur-vos" target="_blank" rel="noopener">Wikifin / FSMA — tableau TOB (mise à jour 27 janvier 2026)</a> · <a href="https://finances.belgium.be/fr/experts_partenaires/investisseurs/taxe-sur-les-op%C3%A9rations-de-bourse" target="_blank" rel="noopener">SPF Finances — TOB et plafonds</a>.</p></section>
+<footer><span>Quant Trading Lab · Trade Workbench V1</span><span>Simulation only · No live execution</span></footer>
+</main>
+<script src="workbench.js"></script>
+</body></html>
