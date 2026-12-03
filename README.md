@@ -122,3 +122,13 @@ Open `site/workbench.html` on the deployed site to structure a personal market h
 ## Market Intelligence prototype
 
 Open `site/intelligence.html` to explore macroeconomic transmission mechanisms and maintain a sourced event ledger. The mechanism lens is educational and conditional; it does not infer a live market regime. Events are manually entered with publication time, source URL, observed fact, interpretation, affected assets, horizon, confidence and counterargument. Entries remain in local browser storage and can be exported as JSON. No news API, live feed or automated sentiment scoring is connected.
+
+
+## Official macro data observatory
+
+The Market Intelligence page now queries three public official time series directly from the browser:
+- ECB deposit facility rate (ECB Data Portal SDMX CSV; series `FM.D.U2.EUR.4F.KR.DFR.LEV`).
+- Euro area real GDP growth (Eurostat `namq_10_gdp`, year-on-year chain-linked volume growth).
+- Euro area seasonally adjusted unemployment rate (Eurostat `une_rt_m`).
+
+The UI displays the observation period separately from browser collection time, links to each source, caches results locally for resilience, and exposes a manual refresh. It does not invent a market consensus, release calendar, or surprise score. Eurostat's API returns the latest dataset values and does not provide a complete vintage history; revisions and release-time backtesting therefore require a separate archival process. The macro module is browser-only and requires network access to the official endpoints.
