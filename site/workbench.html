@@ -13,7 +13,7 @@
 <section class="section"><div class="section-head"><div><p class="eyebrow">01 / HYPOTHESIS JOURNAL</p><h2>Avant de regarder le score, écris ta thèse</h2><p>Une intuition datée doit pouvoir être confirmée, contredite ou invalidée.</p></div></div>
 <form id="hypothesis-form" class="wb-panel">
 <div class="field-grid"><label>Instrument / marché<input name="instrument" placeholder="Ex. SPYI, SEC0, EuroStoxx…" required></label><label>Horizon<select name="horizon"><option>Quelques jours</option><option>1 à 3 semaines</option><option>1 à 3 mois</option><option>Autre / à préciser</option></select></label>
-<label class="span-2">Mon intuition / thèse<textarea name="thesis" rows="3" placeholder="Je pense que… parce que…" required></textarea></label>
+<label class="span-2">Fait observé (séparé de mon interprétation)<textarea name="fact" rows="2" placeholder="Ce qui est effectivement publié ou observé"></textarea></label><label>Source / URL<input name="source" type="url" placeholder="https://…"></label><label>Date du fait / de la publication<input name="factDate" type="date"></label><label class="span-2">Mon intuition / thèse<textarea name="thesis" rows="3" placeholder="Je pense que… parce que…" required></textarea></label>
 <label>Catalyseur ou fait observé<input name="catalyst" placeholder="Décision BCE, résultats, tendance…"></label><label>Ce qui confirmerait la thèse<input name="confirm" placeholder="Donnée ou événement attendu"></label>
 <label>Ce qui invaliderait la thèse<input name="invalidate" placeholder="Quel fait me ferait changer d’avis ?"></label><label>Confiance personnelle<select name="confidence"><option value="Faible">Faible</option><option value="Moyenne" selected>Moyenne</option><option value="Élevée">Élevée</option></select></label></div>
 <div class="form-actions"><button class="primary" type="submit">Enregistrer l’hypothèse</button><span id="hypothesis-feedback" role="status" aria-live="polite"></span></div>
@@ -23,7 +23,7 @@
 <section class="section" id="calculator"><p class="eyebrow">02 / TRADE WORKBENCH</p><h2>Chiffrer un scénario, pas prédire le marché</h2><p>Les montants ci-dessous sont des hypothèses saisies par toi. Les taux de TOB et les frais ne sont jamais devinés par l’outil.</p>
 <div class="wb-layout"><form id="trade-form" class="wb-panel">
 <h3>Paramètres du scénario</h3><div class="field-grid">
-<label>Instrument<input id="asset" value="SPYI" required></label><label>Devise<select id="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
+<label>Instrument<input id="asset" value="SPYI" required></label><label>Devise de calcul<input value="EUR uniquement dans ce prototype" disabled></label>
 <label>Capital maximal engagé (€)<input id="capital" type="number" min="0" step="0.01" placeholder="Ex. 1000"></label><label>Perte maximale acceptée (€)<input id="risk-budget" type="number" min="0" step="0.01" placeholder="Ex. 5"></label>
 <label>Prix d’entrée<input id="entry" type="number" min="0" step="0.0001" placeholder="Prix envisagé"></label><label>Objectif de sortie<input id="target" type="number" min="0" step="0.0001" placeholder="Prix cible"></label>
 <label>Stop / invalidation<input id="stop" type="number" min="0" step="0.0001" placeholder="Prix stop"></label><label>Quantité<input id="quantity" type="number" min="0" step="1" placeholder="Automatique selon le risque"></label>
