@@ -12,13 +12,13 @@ function sideCosts(notional,commission,friction,rate,cap,taxOn){const tob=taxOn&
 function compute(){const capital=val("capital"),risk=val("risk-budget"),entry=val("entry"),target=val("target"),stop=val("stop"),manualQty=val("quantity"),commission=val("commission")??0,friction=val("friction")??0,rate=val("tob-rate"),cap=val("tob-cap"),taxOn=$("tax-confirmed").checked;
 const invalid=capital===null||risk===null||entry===null||target===null||stop===null||capital<=0||risk<=0||entry<=0||target<=entry||stop<=0||stop>=entry||commission<0||friction<0;
 if(invalid){showEmpty("Paramètres incomplets ou incohérents","Il faut un capital, un budget de risque, une entrée, un objectif supérieur à l’entrée et un stop inférieur à l’entrée.");return}
-if(taxOn&&(rate===null||cap===null||rate<0||cap<=0)){showEmpty("Paramètres TOB incomplets","Renseigne le taux et le plafond vérifiés, ou décoche la confirmation TOB.");return}
+if(taxOn&&(rate===null||cap===null||rate<0||cap<0||(rate>0&&cap<=0))){showEmpty("Paramètres TOB incomplets","Renseigne le taux et le plafond vérifiés, ou décoche la confirmation TOB.");return}
 const perSide=(notional,includeTax)=>sideCosts(notional,commission,friction,rate,cap,taxOn&&includeTax);
 let loCap=0,hiCap=Math.floor(capital/entry);while(loCap<hiCap){const mid=Math.ceil((loCap+hiCap)/2),cost=mid*entry+perSide(mid*entry,true).total;if(cost<=capital)loCap=mid;else hiCap=mid-1}const maxByCapital=loCap;let qty=manualQty!==null?Math.floor(manualQty):maxByCapital;
 if(manualQty===null){let lo=0,hi=maxByCapital;while(lo<hi){const mid=Math.ceil((lo+hi)/2),buy=mid*entry,exit=mid*stop,loss=mid*(entry-stop)+perSide(buy,true).total+perSide(exit,true).total;if(loss<=risk)lo=mid;else hi=mid-1}qty=lo}
 if(qty<1||qty>maxByCapital){showEmpty("Taille de position non éligible","La quantité doit être positive et respecter le capital maximal.");return}
 const buy=qty*entry,sell=qty*target,stopSell=qty*stop,entryCosts=perSide(buy,true),exitCosts=perSide(sell,true),stopCosts=perSide(stopSell,true),gross=sell-buy,net=gross-entryCosts.total-exitCosts.total,loss=buy-stopSell+entryCosts.total+stopCosts.total,netPct=net/(buy+entryCosts.total),rr=loss>0?net/loss:NaN;
-const taxUnknown=!taxOn,position=buy+entryCosts.total,usedRisk=loss;
+if(loss>risk){showEmpty("Risque supérieur au budget","La perte estimée au stop dépasse le budget saisi. Réduis la quantité ou revois le scénario ; ne force pas la position.");return}const taxUnknown=!taxOn,position=buy+entryCosts.total,usedRisk=loss;
 $("result-title").textContent=$("asset").value.trim()+" · "+qty+" parts";$("result-status").textContent=taxUnknown?"Estimation partielle : TOB non incluse car son taux n’est pas confirmé.":"Estimation intégrant le taux et le plafond TOB que tu as déclarés vérifiés.";
 const vals=[["Quantité",num(qty)],["Capital engagé",euro(position)],["Gain "+(taxUnknown?"avant TOB":"net estimé"),euro(net)],["Rendement "+(taxUnknown?"avant TOB":"net"),pct(netPct)],["Perte estimée au stop",euro(usedRisk)],["Gain / risque",Number.isFinite(rr)?rr.toFixed(2)+" x":"—"]];
 $("results").innerHTML=vals.map(x=>'<div><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join("");
@@ -29,5 +29,5 @@ if(loss>risk)$("result-status").textContent+=" Attention : perte estimée au sto
 if(position>capital)$("result-status").textContent+=" Attention : capital engagé et frais dépassent le capital maximal.";
 }
 function showEmpty(title,message){$("result-title").textContent=title;$("result-status").textContent=message;$("results").innerHTML=["Quantité calculée","Capital engagé","Gain net estimé","Rendement net","Perte au stop","Ratio gain / risque"].map(x=>'<div><small>'+x+'</small><strong>—</strong></div>').join("");$("target-check").textContent="La cible de +5 % net ne peut pas être évaluée.";$("cost-breakdown").innerHTML=""}
-$("calculate").addEventListener("click",compute);$("trade-form").addEventListener("reset",()=>setTimeout(()=>showEmpty("En attente des paramètres","Renseigne entrée, objectif, stop et budget de risque."),0));renderJournal();
+$("tob-preset").addEventListener("change",()=>{const presets={"0.12":1300,"0.35":1600,"1.32":4000};const value=$("tob-preset").value;if(value!==""){$("tob-rate").value=value;$("tob-cap").value=presets[value]}});$("calculate").addEventListener("click",compute);$("trade-form").addEventListener("reset",()=>setTimeout(()=>showEmpty("En attente des paramètres","Renseigne entrée, objectif, stop et budget de risque."),0));renderJournal();
 })();
