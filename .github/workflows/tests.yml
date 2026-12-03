@@ -32,6 +32,8 @@ jobs:
         run: node --check site/assets/intelligence.js
       - name: Check Macro Data JavaScript syntax
         run: node --check site/assets/macro-data.js
+      - name: Test macro data parsers
+        run: node --test tests/test_macro_data.js
       - name: Run test suite
         env:
           PYTHONPATH: src:.
