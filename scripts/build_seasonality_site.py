@@ -47,6 +47,7 @@ def configured() -> list[dict]:
                     "name": row.get("name") or row.get("product") or str(ticker),
                     "group": group,
                     "symbol": str(symbol),
+                    "mapping_verified": bool(row.get("mapping_verified", False)),
                 })
     return out
 
@@ -242,7 +243,10 @@ def main():
             row["valid_close_rows"] = len(s)
             row["start"] = str(s.index.min().date()) if len(s) else None
             row["end"] = str(s.index.max().date()) if len(s) else None
-            if len(s) < MIN_SCANNER_ROWS:
+            if not item["mapping_verified"]:
+                row["status"] = "MAPPING_UNVERIFIED"
+                row["notes"] = "Provider history may exist, but product/listing mapping is not verified; excluded from scanner and seasonal analysis"
+            elif len(s) < MIN_SCANNER_ROWS:
                 row["status"] = "SHORT_HISTORY"
                 row["notes"] = f"Less than {MIN_SCANNER_ROWS} daily observations; excluded from scanner"
             else:
