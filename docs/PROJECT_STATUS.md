@@ -159,6 +159,7 @@ Limites de lecture :
 - « Market Regime Lens » : sept familles de facteurs (taux, inflation, croissance/emploi, énergie, géopolitique/commerce, résultats d'entreprises, devises) avec mécanismes de transmission conditionnels vers les actifs.
 - Journal d'événements : source URL obligatoire, date/heure de publication, fait observé, chiffres publiés/consensus facultatifs, interprétation séparée, actifs concernés, horizon, impact hypothétique, confiance et contre-argument.
 - Filtres par catégorie et recherche ; export JSON ; suppression d'une entrée ou du journal complet après confirmation.
+- Validation renforcée : les URL de source doivent utiliser HTTP ou HTTPS avant d'être stockées ou rendues cliquables.
 - Stockage local navigateur uniquement. Aucun flux d'actualité live, API macro, résumé IA ou score automatique n'est prétendu disponible. Les mécanismes intégrés sont des cadres pédagogiques et non des prédictions.
 - Liens vers le Trading Workbench et Quant Academy pour relier l'événement à une hypothèse puis à un scénario.
 - Fichiers : `site/intelligence.html`, `site/assets/intelligence.css`, `site/assets/intelligence.js`. Navigation mise à jour sur dashboard et workbench.
