@@ -108,6 +108,7 @@ def test_configured_universe_has_30_candidates_and_yahoo_symbols():
     assert len(items) == 30
     assert all(item["ticker"] and item["name"] and item["symbol"] for item in items)
     assert len({item["ticker"] for item in items}) == 30
+    assert sum(item["mapping_verified"] for item in items) == 4
     assert any(item["ticker"] == "Japan" and item["group"] == "Country" for item in items)
 
 
@@ -215,3 +216,35 @@ def test_scanner_metrics_does_not_score_short_history():
     assert result["scanner_status"] == "INSUFFICIENT_HISTORY"
     assert result["score"] is None
     assert result["return_3m"] is not None
+
+
+def test_unverified_mapping_is_excluded_even_when_history_exists():
+    dates = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=260)
+    prices = pd.Series(range(100, 360), index=dates, name="UNVERIFIED")
+    status, note, eligible = builder.history_eligibility(
+        {"ticker": "UNVERIFIED", "mapping_verified": False}, prices
+    )
+    assert status == "MAPPING_UNVERIFIED"
+    assert "excluded" in note
+    assert eligible is False
+
+
+def test_verified_mapping_with_fresh_sufficient_history_is_eligible():
+    dates = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=260)
+    prices = pd.Series(range(100, 360), index=dates, name="VERIFIED")
+    status, note, eligible = builder.history_eligibility(
+        {"ticker": "VERIFIED", "mapping_verified": True}, prices
+    )
+    assert status == "OK"
+    assert note == ""
+    assert eligible is True
+
+
+def test_verified_mapping_with_short_history_is_not_eligible():
+    dates = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=40)
+    prices = pd.Series(range(100, 140), index=dates, name="SHORT")
+    status, note, eligible = builder.history_eligibility(
+        {"ticker": "SHORT", "mapping_verified": True}, prices
+    )
+    assert status == "SHORT_HISTORY"
+    assert eligible is False
