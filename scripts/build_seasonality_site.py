@@ -172,19 +172,24 @@ def update_history(item: dict) -> tuple[pd.DataFrame, str]:
 
 
 def history_eligibility(item: dict, series: pd.Series, today=None) -> tuple[str, str, bool]:
-    """Apply instrument identity and history-quality gates before scanner inclusion."""
-    if not item.get("mapping_verified", False):
-        return (
-            "MAPPING_UNVERIFIED",
-            "Provider history may exist, but product/listing mapping is not verified; excluded from scanner and seasonal analysis",
-            False,
-        )
+    """Gate research analytics on history quality, not on independent product verification.
+
+    Provider-symbol mappings remain visible as an explicit caveat. They do not suppress
+    descriptive analysis of the configured universe; broker/execution use requires a
+    separate instrument-identity check.
+    """
     if len(series) < MIN_SCANNER_ROWS:
         return "SHORT_HISTORY", f"Less than {MIN_SCANNER_ROWS} daily observations; excluded from scanner", False
     current_date = today or datetime.now(timezone.utc).date()
     age_days = (current_date - series.index.max().date()).days
     if age_days > MAX_STALE_DAYS:
         return "STALE_DATA", f"Latest observation is {age_days} calendar days old", False
+    if not item.get("mapping_verified", False):
+        return (
+            "OK_MAPPING_UNVERIFIED",
+            "Included in descriptive research; provider product/listing mapping is not independently verified",
+            True,
+        )
     return "OK", "", True
 
 
