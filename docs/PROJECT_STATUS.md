@@ -173,21 +173,38 @@ Limites de lecture :
 4. Mettre en place des tests fonctionnels du journal et du calculateur avant d'envisager le paper trading.
 
 
-## 11. Déploiement du Trading Workbench et Market Intelligence — 3 décembre 2026
+## Macro Data Observatory — sources officielles connectées
 
-- PR #4 fusionnée dans `master` : https://github.com/JohnGAB7/quant-trading-lab/pull/4
-- Commit de fusion : `78a5aa193cec3e63d8b0922e6f36a3452a8f7607`.
-- CI Python run #166 / ID `47207342006` : succès, y compris les cinq contrôles de syntaxe JavaScript et pytest.
-- GitHub Pages run #13 / ID `47207342069` : succès, y compris construction des données ETF, persistance de l'historique, upload de l'artefact et déploiement.
-- Pages publiques : dashboard, `workbench.html`, `intelligence.html`. Le workflow confirme la publication côté GitHub ; le contrôle HTTP direct depuis l'environnement de travail reste indisponible.
-- PR #5 fermée sans fusion, car son calculateur séparé doublonnait le Workbench intégré.
+Nouvelle branche de travail : `macro-data-observatory-v2`, créée depuis le `master` actualisé.
 
-## 12. Renforcement du contrôle d'éligibilité des ETF — en cours
+- Section intégrée à `site/intelligence.html` avec actualisation manuelle, cartes de données, mini-séries, période observée, date/heure de collecte, provenance et liens officiels.
+- Quatre séries interrogées directement depuis le navigateur :
+  1. ECB deposit facility rate — ECB Data Portal, série `FM.D.U2.EUR.4F.KR.DFR.LEV`, CSV SDMX.
+  2. Croissance du PIB réel de la zone euro — Eurostat `namq_10_gdp`, fréquence trimestrielle, `B1GQ`, `SCA`, `CLV_PCH_SM`.
+  3. Taux de chômage de la zone euro — Eurostat `une_rt_m`, fréquence mensuelle, désaisonnalisé, total, `PC_ACT`.
+  4. Inflation annuelle IPCH — Eurostat `prc_hicp_minr`, `coicop18=CP00`, `unit=RCH_A`, agrégat historique de zone euro `geo=EA`.
+- Cache local navigateur pour afficher la dernière collecte connue si l'API est indisponible ; l'âge du cache est affiché et n'est pas présenté comme une actualisation.
+- Aucun consensus de marché, prévision, score de surprise ou calendrier macro n'est fabriqué. La comparaison période précédente est descriptive, pas une surprise par rapport aux attentes.
+- Eurostat indique que ses datasets sont mis à jour deux fois par jour lorsque de nouvelles données sont disponibles, mais que l'API expose la dernière version et ne documente pas un historique complet des versions. Pour les backtests sans look-ahead, il faudra construire une archive horodatée des vintages disponibles au moment de la publication.
+- Tests Node ajoutés pour parser JSON-stat (dimensions temps première/dernière, valeurs creuses), CSV ECB et configuration des séries ; CI inclut syntaxe et tests dédiés.
+- Limites : endpoints non encore vérifiés depuis un navigateur réel dans cette session ; CORS, schémas exacts et filtres Eurostat doivent être confirmés par la CI navigateur/intégration ou test manuel. L'interface doit montrer explicitement les erreurs réseau et conserver la provenance.
+- PR active de cette évolution : https://github.com/JohnGAB7/quant-trading-lab/pull/8 (branche `macro-data-observatory-v2`). La PR #7 a été fermée sans fusion car sa branche était en retard sur `master`; ses changements ont été reportés sur la branche actualisée.
+- Prochaines étapes : vérifier les quatre endpoints depuis un navigateur réel (dont CORS ECB), puis construire une archive horodatée des observations/vintages et un calendrier économique uniquement à partir de publications officielles sourcées.
 
-- Audit de configuration : 30 candidats dans l'univers, mais seuls 4 ont actuellement `mapping_verified: true` (SPYI, EMIM, IUSN, SEC0). Les autres mappings restent explicitement provisoires.
-- Risque identifié : le pipeline précédent pouvait inclure dans le scanner une série Yahoo fraîche même si le mapping produit/listing n'était pas confirmé.
-- Correctif sur branche `etf-validation-gate` : la vérification `mapping_verified` devient un prérequis à l'inclusion dans le scanner et l'analyse saisonnière. Les historiques peuvent être conservés pour audit, mais les séries non vérifiées reçoivent le statut `MAPPING_UNVERIFIED`.
-- Les contrôles d'historique minimum (60 séances) et de fraîcheur (14 jours calendaires) restent applicables après le contrôle du mapping.
-- Tests ajoutés : univers de 30 candidats avec quatre mappings vérifiés, exclusion d'un mapping non vérifié même si l'historique est présent, inclusion d'un mapping vérifié avec historique suffisant et frais, exclusion d'un historique trop court.
-- Cette mesure ne signifie pas que les quatre instruments sont qualifiés chez IBKR ni que leur liquidité/spread ont été vérifiés. La validation de contrat broker reste une étape distincte.
-- Statut : branche prête pour CI et revue avant PR/merge.
+
+### Extension HICP — 3 décembre 2026
+
+- Ajout de l'inflation annuelle IPCH de la zone euro depuis le dataset Eurostat courant `prc_hicp_minr` (ECOICOP ver. 2), avec fréquence mensuelle, agrégat évolutif de la zone euro `EA`, total `CP00` et unité `RCH_A`.
+- L'ancien dataset `prc_hicp_manr` n'est pas utilisé : Eurostat le marque comme arrêté et remplacé par `prc_hicp_minr`. La nouvelle table regroupe les indices et taux mensuels dans une seule structure et distingue les unités via la dimension `unit`.
+- La carte affiche le taux annuel d'inflation, pas l'indice de prix ni le taux mensuel. La période observée reste distincte de l'heure de collecte.
+- Références officielles : dataset `prc_hicp_minr` et note Eurostat sur la migration ECOICOP v2. Le code de la dimension de classification retenu est `coicop18`; tests de configuration ajoutés.
+- Limite : la nouvelle série est configurée et couverte par tests unitaires de paramètres/parser, mais son appel live depuis le navigateur n'a pas encore été exécuté dans cette session. La compatibilité CORS ECB reste également à vérifier dans un vrai navigateur.
+- Le compteur de séries du module passe de trois à quatre. Aucun score de surprise ou consensus n'est ajouté.
+
+
+### Suivi PR #8 — 3 décembre 2026
+
+- PR #8 : https://github.com/JohnGAB7/quant-trading-lab/pull/8 — ouverte, non fusionnée.
+- Branche `macro-data-observatory-v2` recréée depuis le dernier `master` afin d'intégrer deux commits récents de persistance d'historique ETF et de gate de validation des mappings. Comparaison Git : 7 commits en avance, 0 en retard sur `master`.
+- PR #7 fermée sans fusion (branche divergente, 2 commits derrière `master`); aucune modification n'a été perdue dans le report.
+- Les tests de parsing et de configuration sont dans `tests/test_macro_data.js`; aucun résultat CI postérieur à cette dernière tête n'a encore été obtenu. Les tests live API et CORS restent explicitement à faire.
