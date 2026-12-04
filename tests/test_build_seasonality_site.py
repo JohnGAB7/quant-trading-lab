@@ -218,15 +218,15 @@ def test_scanner_metrics_does_not_score_short_history():
     assert result["return_3m"] is not None
 
 
-def test_unverified_mapping_is_excluded_even_when_history_exists():
+def test_unverified_mapping_remains_in_descriptive_research_with_clear_warning():
     dates = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=260)
     prices = pd.Series(range(100, 360), index=dates, name="UNVERIFIED")
     status, note, eligible = builder.history_eligibility(
         {"ticker": "UNVERIFIED", "mapping_verified": False}, prices
     )
-    assert status == "MAPPING_UNVERIFIED"
-    assert "excluded" in note
-    assert eligible is False
+    assert status == "OK_MAPPING_UNVERIFIED"
+    assert "not independently verified" in note
+    assert eligible is True
 
 
 def test_verified_mapping_with_fresh_sufficient_history_is_eligible():
